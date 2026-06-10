@@ -1,0 +1,24 @@
+{
+  "name": "qub-forms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@11.5.2",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"pnpm --filter @qub/api dev\" \"pnpm --filter @qub/web dev\"",
+    "build": "pnpm --filter @qub/shared build && pnpm --filter @qub/api build && pnpm --filter @qub/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "db:generate": "pnpm --filter @qub/api db:generate",
+    "db:migrate": "pnpm --filter @qub/api db:migrate",
+    "db:seed": "pnpm --filter @qub/api db:seed",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

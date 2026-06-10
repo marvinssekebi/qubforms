@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: qubforms-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qubforms
+      POSTGRES_PASSWORD: qubforms
+      POSTGRES_DB: qubforms
+    ports:
+      - "5432:5432"
+    volumes:
+      - qubforms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qubforms -d qubforms"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  qubforms_pgdata:

@@ -1,0 +1,45 @@
+import cron from "node-cron";
+import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { db } from "../db/client";
+import { forms } from "../db/schema/index";
+import { logger } from "../lib/logger";
+import { processDueDeliveries } from "./integrations/webhook.service";
+import { deleteIncompleteOlderThan } from "./public.service";
+
+/** Auto-close forms whose scheduled close time has passed (spec §2 node-cron). */
+async function closeScheduledForms(): Promise<void> {
+  const closed = await db
+    .update(forms)
+    .set({ status: "closed", closedAt: new Date(), updatedAt: new Date() })
+    .where(
+      and(eq(forms.status, "published"), isNotNull(forms.closeAt), lte(forms.closeAt, new Date())),
+    )
+    .returning({ id: forms.id });
+  if (closed.length > 0) logger.info({ count: closed.length }, "auto-closed scheduled forms");
+}
+
+function daysAgo(n: number): Date {
+  return new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+}
+
+/** Register the platform's recurring jobs. Called once at boot. */
+export function startScheduler(): void {
+  // Webhook delivery retries — every minute.
+  cron.schedule("* * * * *", () => {
+    void processDueDeliveries().catch((err) => logger.error({ err }, "delivery retry job failed"));
+  });
+
+  // Scheduled form closes — every 5 minutes.
+  cron.schedule("*/5 * * * *", () => {
+    void closeScheduledForms().catch((err) => logger.error({ err }, "close job failed"));
+  });
+
+  // Abandoned partial-response cleanup — daily at 03:00.
+  cron.schedule("0 3 * * *", () => {
+    void deleteIncompleteOlderThan(daysAgo(30)).catch((err) =>
+      logger.error({ err }, "partial cleanup job failed"),
+    );
+  });
+
+  logger.info("⏰ Scheduler started (webhook retries, form closes, cleanup)");
+}

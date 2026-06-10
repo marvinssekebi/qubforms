@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  esbuild: true
+
+# Dependencies allowed to run install/build lifecycle scripts.
+onlyBuiltDependencies:
+  - esbuild
+  - "@node-rs/argon2"

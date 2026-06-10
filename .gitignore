@@ -1,0 +1,29 @@
+node_modules/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+coverage/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# uploads (local storage provider)
+apps/api/uploads/
+!apps/api/uploads/.gitkeep
+
+# dev email outbox (file transport)
+apps/api/.mail/
+
+# editor / os
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
