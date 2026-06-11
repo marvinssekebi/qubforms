@@ -111,3 +111,11 @@ export const REFRESH_COOKIE_NAME = "qub_rt";
 /** Branding: the wordmark shown on the "Powered by" badge of public forms. */
 export const BRAND_NAME = "Qub-Forms";
 export const BRAND_TAGLINE = "Forms worth filling out.";
+
+/** Email-digest cadence at the workspace level (spec §digest). */
+export const DIGEST_CADENCES = ["off", "daily", "weekly", "monthly"] as const;
+export type DigestCadence = (typeof DIGEST_CADENCES)[number];
+
+/** Form-level cadence adds `inherit` (use the workspace roll-up). */
+export const FORM_DIGEST_CADENCES = ["inherit", ...DIGEST_CADENCES] as const;
+export type FormDigestCadence = (typeof FORM_DIGEST_CADENCES)[number];
