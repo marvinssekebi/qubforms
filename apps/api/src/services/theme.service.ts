@@ -110,7 +110,7 @@ export async function createTheme(
       cornerRadius: input.cornerRadius,
     })
     .returning();
-  return toThemeDto(row);
+  return toThemeDto(row!);
 }
 
 /** Update a workspace-scoped theme (built-ins/other workspaces rejected). */
@@ -139,7 +139,7 @@ export async function updateTheme(
     })
     .where(eq(themes.id, themeId))
     .returning();
-  return toThemeDto(row);
+  return toThemeDto(row!);
 }
 
 /**
