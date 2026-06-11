@@ -104,6 +104,22 @@ export function FormSettingsDialog({
             />
           </SettingRow>
         </Section>
+
+        <Section title="Email digest">
+          <SettingRow label="This form's digest" hint="Inherit the workspace digest, send its own, or exclude it.">
+            <select
+              value={s.digestCadence}
+              onChange={(e) => set({ digestCadence: e.target.value as FormSettings["digestCadence"] })}
+              className="h-9 rounded-lg border border-line bg-surface px-2 text-sm"
+            >
+              <option value="inherit">Inherit workspace</option>
+              <option value="off">Exclude</option>
+              <option value="daily">Daily (own)</option>
+              <option value="weekly">Weekly (own)</option>
+              <option value="monthly">Monthly (own)</option>
+            </select>
+          </SettingRow>
+        </Section>
       </div>
     </Modal>
   );
