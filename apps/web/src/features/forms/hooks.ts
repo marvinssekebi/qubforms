@@ -8,6 +8,7 @@ import {
   qk,
   type CreateHiddenFieldInput,
   type CreateLogicRuleInput,
+  type CreateThemeInput,
   type CreateVariableInput,
   type EndingScreenInput,
   type FieldDto,
@@ -15,6 +16,7 @@ import {
   type UpdateFieldInput,
   type UpdateFormInput,
   type UpdateLogicRuleInput,
+  type UpdateThemeInput,
   type UpdateVariableInput,
   type WelcomeScreenInput,
 } from "@qub/shared";
@@ -42,6 +44,36 @@ export function useForm(formId: string) {
   return useQuery({
     queryKey: qk.form(formId),
     queryFn: () => formsApi.get(formId),
+  });
+}
+
+/* --------------------------- Theme mutations --------------------------- */
+
+export function useCreateTheme(workspaceId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateThemeInput) => formsApi.createTheme(workspaceId, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.themes(workspaceId) }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useUpdateTheme(workspaceId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ themeId, patch }: { themeId: string; patch: UpdateThemeInput }) =>
+      formsApi.updateTheme(workspaceId, themeId, patch),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.themes(workspaceId) }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useDeleteTheme(workspaceId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (themeId: string) => formsApi.deleteTheme(workspaceId, themeId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.themes(workspaceId) }),
+    onError: (e: Error) => toast.error(e.message),
   });
 }
 

@@ -3,6 +3,7 @@ import type {
   CreateFormInput,
   CreateHiddenFieldInput,
   CreateLogicRuleInput,
+  CreateThemeInput,
   CreateVariableInput,
   EndingScreenDto,
   EndingScreenInput,
@@ -16,6 +17,7 @@ import type {
   UpdateFieldInput,
   UpdateFormInput,
   UpdateLogicRuleInput,
+  UpdateThemeInput,
   UpdateVariableInput,
   WelcomeScreenDto,
   WelcomeScreenInput,
@@ -27,6 +29,12 @@ export const formsApi = {
     api.get<{ forms: FormSummaryDto[] }>(`/workspaces/${workspaceId}/forms`).then((r) => r.forms),
   themes: (workspaceId: string) =>
     api.get<{ themes: ThemeDto[] }>(`/workspaces/${workspaceId}/themes`).then((r) => r.themes),
+  createTheme: (workspaceId: string, input: CreateThemeInput) =>
+    api.post<ThemeDto>(`/workspaces/${workspaceId}/themes`, input),
+  updateTheme: (workspaceId: string, themeId: string, patch: UpdateThemeInput) =>
+    api.patch<ThemeDto>(`/workspaces/${workspaceId}/themes/${themeId}`, patch),
+  deleteTheme: (workspaceId: string, themeId: string) =>
+    api.delete<void>(`/workspaces/${workspaceId}/themes/${themeId}`),
 
   create: (workspaceId: string, input: CreateFormInput) =>
     api.post<FormDetailDto>(`/workspaces/${workspaceId}/forms`, input),
