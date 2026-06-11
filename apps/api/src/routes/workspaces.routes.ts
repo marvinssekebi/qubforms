@@ -3,11 +3,14 @@ import { z } from "zod";
 import {
   createApiKeySchema,
   createFormSchema,
+  createThemeSchema,
   inviteMemberSchema,
   updateMemberRoleSchema,
+  updateThemeSchema,
   updateWorkspaceSchema,
 } from "@qub/shared";
 import * as forms from "../controllers/forms.controller";
+import * as themes from "../controllers/theme.controller";
 import * as ws from "../controllers/workspace.controller";
 import * as platform from "../controllers/apikey.controller";
 import { requireAuth } from "../middleware/auth";
@@ -27,6 +30,17 @@ workspacesRouter.post(
   asyncHandler(forms.createForm),
 );
 workspacesRouter.get("/:workspaceId/themes", asyncHandler(forms.listThemes));
+workspacesRouter.post(
+  "/:workspaceId/themes",
+  validate({ body: createThemeSchema }),
+  asyncHandler(themes.createTheme),
+);
+workspacesRouter.patch(
+  "/:workspaceId/themes/:themeId",
+  validate({ body: updateThemeSchema }),
+  asyncHandler(themes.updateTheme),
+);
+workspacesRouter.delete("/:workspaceId/themes/:themeId", asyncHandler(themes.deleteTheme));
 
 // Workspace settings + members (spec §4.9, §5.4)
 workspacesRouter.get("/:workspaceId", asyncHandler(ws.getDetail));
