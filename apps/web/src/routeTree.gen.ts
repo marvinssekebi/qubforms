@@ -23,6 +23,7 @@ import { Route as InvitesTokenRouteImport } from './routes/invites.$token'
 import { Route as ErrorsStatusRouteImport } from './routes/errors.$status'
 import { Route as AppWorkspacesWsSlugRouteImport } from './routes/_app.workspaces.$wsSlug'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app.settings.workspace'
+import { Route as AppSettingsThemesRouteImport } from './routes/_app.settings.themes'
 import { Route as AppSettingsApiRouteImport } from './routes/_app.settings.api'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app.settings.account'
 import { Route as AppFormFormIdShareRouteImport } from './routes/_app.form.$formId.share'
@@ -100,6 +101,11 @@ const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   path: '/settings/workspace',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsThemesRoute = AppSettingsThemesRouteImport.update({
+  id: '/settings/themes',
+  path: '/settings/themes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsApiRoute = AppSettingsApiRouteImport.update({
   id: '/settings/api',
   path: '/settings/api',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/verify-email/$token': typeof VerifyEmailTokenRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/api': typeof AppSettingsApiRoute
+  '/settings/themes': typeof AppSettingsThemesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRoute
   '/form/$formId/connect': typeof AppFormFormIdConnectRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/verify-email/$token': typeof VerifyEmailTokenRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/api': typeof AppSettingsApiRoute
+  '/settings/themes': typeof AppSettingsThemesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRoute
   '/form/$formId/connect': typeof AppFormFormIdConnectRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/verify-email/$token': typeof VerifyEmailTokenRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/api': typeof AppSettingsApiRoute
+  '/_app/settings/themes': typeof AppSettingsThemesRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
   '/_app/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRoute
   '/_app/form/$formId/connect': typeof AppFormFormIdConnectRoute
@@ -220,6 +229,7 @@ export interface FileRouteTypes {
     | '/verify-email/$token'
     | '/settings/account'
     | '/settings/api'
+    | '/settings/themes'
     | '/settings/workspace'
     | '/workspaces/$wsSlug'
     | '/form/$formId/connect'
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/verify-email/$token'
     | '/settings/account'
     | '/settings/api'
+    | '/settings/themes'
     | '/settings/workspace'
     | '/workspaces/$wsSlug'
     | '/form/$formId/connect'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/verify-email/$token'
     | '/_app/settings/account'
     | '/_app/settings/api'
+    | '/_app/settings/themes'
     | '/_app/settings/workspace'
     | '/_app/workspaces/$wsSlug'
     | '/_app/form/$formId/connect'
@@ -388,6 +400,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsWorkspaceRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/themes': {
+      id: '/_app/settings/themes'
+      path: '/settings/themes'
+      fullPath: '/settings/themes'
+      preLoaderRoute: typeof AppSettingsThemesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/api': {
       id: '/_app/settings/api'
       path: '/settings/api'
@@ -443,6 +462,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsApiRoute: typeof AppSettingsApiRoute
+  AppSettingsThemesRoute: typeof AppSettingsThemesRoute
   AppSettingsWorkspaceRoute: typeof AppSettingsWorkspaceRoute
   AppWorkspacesWsSlugRoute: typeof AppWorkspacesWsSlugRoute
   AppFormFormIdConnectRoute: typeof AppFormFormIdConnectRoute
@@ -455,6 +475,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsApiRoute: AppSettingsApiRoute,
+  AppSettingsThemesRoute: AppSettingsThemesRoute,
   AppSettingsWorkspaceRoute: AppSettingsWorkspaceRoute,
   AppWorkspacesWsSlugRoute: AppWorkspacesWsSlugRoute,
   AppFormFormIdConnectRoute: AppFormFormIdConnectRoute,

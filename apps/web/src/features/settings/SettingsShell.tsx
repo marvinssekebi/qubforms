@@ -44,7 +44,7 @@ function NavLink({
   active,
   children,
 }: {
-  to: "/settings/account" | "/settings/workspace" | "/settings/api";
+  to: "/settings/account" | "/settings/workspace" | "/settings/themes" | "/settings/api";
   active: boolean;
   children: React.ReactNode;
 }) {
