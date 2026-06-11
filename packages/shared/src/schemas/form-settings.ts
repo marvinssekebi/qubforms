@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROGRESS_STYLES } from "../constants";
+import { FORM_DIGEST_CADENCES, PROGRESS_STYLES } from "../constants";
 
 /**
  * The `forms.settings` jsonb shape (spec §3).
@@ -35,6 +35,7 @@ export const formSettingsSchema = z.object({
     subject: "",
     body: "",
   }),
+  digestCadence: z.enum(FORM_DIGEST_CADENCES).default("inherit"),
 });
 export type FormSettings = z.infer<typeof formSettingsSchema>;
 
