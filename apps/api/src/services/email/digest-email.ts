@@ -29,6 +29,13 @@ const CADENCE_WORD: Record<ActiveCadence, string> = {
   monthly: "monthly",
 };
 
+/** Natural period phrase for body copy ("today" reads better than "this daily"). */
+const PERIOD_PHRASE: Record<ActiveCadence, string> = {
+  daily: "today",
+  weekly: "this week",
+  monthly: "this month",
+};
+
 function rateText(rate: number | null): string {
   return rate == null ? "—" : `${Math.round(rate * 100)}%`;
 }
@@ -46,16 +53,17 @@ function trendText(pct: number | null): string {
  */
 export async function sendDigestEmail(payload: DigestPayload): Promise<void> {
   const word = CADENCE_WORD[payload.cadence];
+  const phrase = PERIOD_PHRASE[payload.cadence];
   const total = payload.stats.reduce((n, s) => n + s.responses, 0);
   const subject = `Your ${word} Qub-Forms digest — ${payload.scopeLabel}`;
 
   if (total === 0) {
-    const body = `<p>No new responses this ${word} for <strong>${escapeHtml(payload.scopeLabel)}</strong>.</p>
+    const body = `<p>No new responses ${phrase} for <strong>${escapeHtml(payload.scopeLabel)}</strong>.</p>
       <p>Share your form to start collecting answers.</p>`;
     await send({
       to: payload.to,
       subject,
-      text: `No new responses this ${word} for ${payload.scopeLabel}. Share your form: ${payload.shareUrl}`,
+      text: `No new responses ${phrase} for ${payload.scopeLabel}. Share your form: ${payload.shareUrl}`,
       html: layout(`Your ${word} digest`, body, { label: "Share your form", url: payload.shareUrl }),
     });
     return;
@@ -81,10 +89,10 @@ export async function sendDigestEmail(payload: DigestPayload): Promise<void> {
   await send({
     to: payload.to,
     subject,
-    text: `${payload.scopeLabel} — this ${word}:\n\n${text}`,
+    text: `${payload.scopeLabel} — ${phrase}:\n\n${text}`,
     html: layout(
       `Your ${word} digest`,
-      `<p style="color:#57534e;font-size:14px">${escapeHtml(payload.scopeLabel)} — this ${word}.</p>
+      `<p style="color:#57534e;font-size:14px">${escapeHtml(payload.scopeLabel)} — ${phrase}.</p>
        <table style="border-collapse:collapse;font-size:14px;width:100%">${header}${rows}</table>`,
     ),
   });
