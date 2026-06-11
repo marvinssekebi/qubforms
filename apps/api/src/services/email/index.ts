@@ -5,7 +5,7 @@ import { createTransport, type EmailMessage } from "./transport";
 const transport = createTransport();
 
 /** Minimal branded HTML wrapper for transactional emails. */
-function layout(title: string, bodyHtml: string, cta?: { label: string; url: string }) {
+export function layout(title: string, bodyHtml: string, cta?: { label: string; url: string }) {
   const button = cta
     ? `<a href="${cta.url}" style="display:inline-block;background:#0b0b0c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;margin:8px 0">${cta.label}</a>`
     : "";
@@ -21,7 +21,7 @@ function layout(title: string, bodyHtml: string, cta?: { label: string; url: str
   </div></body></html>`;
 }
 
-async function send(msg: EmailMessage) {
+export async function send(msg: EmailMessage) {
   await transport.send(msg);
 }
 
@@ -97,7 +97,7 @@ export async function sendRespondentNotificationEmail(
   });
 }
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
