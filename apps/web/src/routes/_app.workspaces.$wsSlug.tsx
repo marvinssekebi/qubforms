@@ -70,36 +70,44 @@ function DashboardPage() {
 
   return (
     <AppShell session={session} activeWorkspaceSlug={wsSlug}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">{workspace.name}</h1>
-        <Button variant="brand" onClick={handleCreate} disabled={createForm.isPending}>
-          <Plus className="h-4 w-4" /> New form
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="text-sm font-semibold text-brand">Your workspace</p>
+          <h1 className="mt-1 text-4xl font-semibold tracking-[-0.045em] text-ink sm:text-5xl">
+            {workspace.name}
+          </h1>
+          <p className="mt-3 text-sm text-muted">
+            Create, share, and learn from every response.
+          </p>
+        </div>
+        <Button variant="brand" size="lg" className="w-full sm:w-auto" onClick={handleCreate} disabled={createForm.isPending}>
+          <Plus className="h-4 w-4" /> Create a form
         </Button>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-10 flex flex-wrap items-center gap-3 border-b border-line pb-5">
         <Input
           placeholder="Search forms…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
+          className="w-full sm:max-w-xs"
         />
         <select
           aria-label="Sort by"
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
-          className="h-10 rounded-lg border border-line bg-surface px-2 text-sm"
+          className="h-11 flex-1 rounded-xl border border-line bg-surface px-3 text-sm sm:flex-none"
         >
           <option value="updated">Last updated</option>
           <option value="name">Name</option>
           <option value="responses">Responses</option>
         </select>
-        <div className="ml-auto flex rounded-lg border border-line">
+        <div className="ml-auto flex rounded-xl border border-line bg-surface p-1">
           <button
             type="button"
             aria-label="Grid view"
             onClick={() => setView("grid")}
-            className={`p-2 ${view === "grid" ? "text-brand" : "text-muted"}`}
+            className={`rounded-lg p-2 ${view === "grid" ? "bg-ink text-white" : "text-muted"}`}
           >
             <LayoutGrid className="h-4 w-4" />
           </button>
@@ -107,7 +115,7 @@ function DashboardPage() {
             type="button"
             aria-label="List view"
             onClick={() => setView("list")}
-            className={`p-2 ${view === "list" ? "text-brand" : "text-muted"}`}
+            className={`rounded-lg p-2 ${view === "list" ? "bg-ink text-white" : "text-muted"}`}
           >
             <List className="h-4 w-4" />
           </button>
@@ -124,7 +132,7 @@ function DashboardPage() {
         <div
           className={
             view === "grid"
-              ? "mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              ? "mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
               : "mt-6 flex flex-col gap-2"
           }
         >
@@ -159,8 +167,8 @@ function DashboardPage() {
 
 function EmptyState({ onCreate, hasForms }: { onCreate: () => void; hasForms: boolean }) {
   return (
-    <div className="mt-10 rounded-card border border-dashed border-line bg-surface/60 p-12 text-center">
-      <h2 className="text-lg font-semibold text-ink">
+    <div className="mt-10 rounded-card border border-dashed border-line bg-surface/70 px-5 py-12 text-center sm:p-16">
+      <h2 className="text-2xl font-semibold tracking-[-0.03em] text-ink">
         {hasForms ? "No forms match your search" : "No forms yet"}
       </h2>
       <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
@@ -193,18 +201,18 @@ function FormCard({
   const [menu, setMenu] = React.useState(false);
   return (
     <div
-      className={`group relative rounded-card border border-line bg-surface p-4 shadow-sm transition-shadow hover:shadow-md ${
-        view === "list" ? "flex items-center justify-between" : ""
+      className={`group relative rounded-card border border-line bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-xl ${
+        view === "list" ? "flex min-h-0 items-start justify-between gap-3 sm:items-center" : "min-h-44"
       }`}
     >
-      <button type="button" onClick={onOpen} className="block text-left">
+      <button type="button" onClick={onOpen} className="block min-w-0 flex-1 text-left">
         <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-ink">{form.title}</h3>
+          <h3 className="text-lg font-semibold tracking-[-0.025em] text-ink">{form.title}</h3>
           {form.hasUnpublishedChanges ? (
             <span className="h-2 w-2 rounded-full bg-amber-500" title="Unpublished changes" />
           ) : null}
         </div>
-        <div className="mt-2 flex items-center gap-3 text-xs text-muted">
+        <div className={`${view === "list" ? "mt-3 sm:mt-2" : "mt-12"} flex flex-wrap items-center gap-3 text-xs text-muted`}>
           <StatusBadge status={form.status} />
           <span>{form.responseCount} responses</span>
           <span>{form.completionRate}% completion</span>

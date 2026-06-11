@@ -22,14 +22,16 @@ export function FormHeader({
   active: Tab;
 }) {
   return (
-    <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
+    <header className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2 sm:gap-3 sm:px-4">
       <Link to="/form/$formId/create" params={{ formId }} aria-label="Back to builder">
         <Logo className="h-7 w-7" />
       </Link>
-      <span className="max-w-[220px] truncate text-sm font-semibold text-ink">{title}</span>
-      <StatusBadge status={status} />
+      <span className="min-w-0 max-w-[180px] flex-1 truncate text-sm font-semibold text-ink sm:max-w-[220px]">{title}</span>
+      <div className="hidden sm:block">
+        <StatusBadge status={status} />
+      </div>
 
-      <nav className="mx-auto flex rounded-lg border border-line p-0.5 text-sm">
+      <nav className="order-3 flex w-full overflow-x-auto rounded-lg border border-line p-0.5 text-sm [scrollbar-width:none] sm:order-none sm:mx-auto sm:w-auto [&::-webkit-scrollbar]:hidden">
         <TabLink to="/form/$formId/create" formId={formId} active={active === "create"}>
           Create
         </TabLink>
@@ -54,7 +56,7 @@ export function FormHeader({
         params={{ formId }}
         className={`ml-auto ${buttonVariants({ variant: "ghost", size: "sm" })}`}
       >
-        <Eye className="h-4 w-4" /> Preview
+        <Eye className="h-4 w-4" /> <span className="hidden sm:inline">Preview</span>
       </Link>
     </header>
   );
@@ -62,7 +64,7 @@ export function FormHeader({
 
 function tabClass(active: boolean): string {
   return (
-    "rounded-md px-3 py-1 font-medium " +
+    "flex-1 rounded-md px-3 py-1 text-center font-medium sm:flex-none " +
     (active ? "bg-ink text-white" : "text-muted hover:text-ink")
   );
 }

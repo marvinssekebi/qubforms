@@ -301,7 +301,7 @@ export function FormFlow({
           animate="center"
           exit="exit"
           transition={{ duration: reduce ? 0.15 : 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0 flex items-center justify-center overflow-y-auto px-6 py-16"
+          className="absolute inset-0 flex items-center justify-center overflow-y-auto px-5 py-14 sm:px-6 sm:py-16"
         >
           <motion.div
             key={shake}
@@ -346,7 +346,7 @@ export function FormFlow({
 
       {/* Navigation arrows (bottom-right) */}
       {form.settings.navigationArrows && !ending ? (
-        <div className="absolute bottom-4 right-4 z-20 flex overflow-hidden rounded-lg shadow-md">
+        <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-20 flex overflow-hidden rounded-lg shadow-md">
           <NavArrow disabled={onWelcome && !form.welcomeScreen} onClick={handlePrev}>
             <ChevronUp className="h-5 w-5" />
           </NavArrow>
@@ -356,7 +356,7 @@ export function FormFlow({
         </div>
       ) : null}
 
-      <div className="absolute bottom-4 left-4 z-20">
+      <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20">
         <PoweredByBadge show={form.settings.showQubFormsBranding} />
       </div>
     </div>

@@ -37,7 +37,7 @@ function PreviewPage() {
   if (!form) return null;
 
   return (
-    <div className="flex h-screen flex-col bg-stone-100">
+    <div className="flex h-dvh flex-col bg-stone-100">
       <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2">
         <span className="text-sm font-medium text-muted">Preview · {form.title}</span>
         <div className="flex items-center gap-1">

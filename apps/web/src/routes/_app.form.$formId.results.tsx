@@ -35,7 +35,7 @@ function ResultsPage() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-canvas">
+    <div className="flex h-dvh flex-col bg-canvas">
       <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
         <Link to="/form/$formId/create" params={{ formId }} aria-label="Back to builder">
           <Logo className="h-7 w-7" />

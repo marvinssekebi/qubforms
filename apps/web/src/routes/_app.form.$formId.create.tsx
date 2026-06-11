@@ -117,7 +117,7 @@ function BuilderPage() {
     : [];
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-dvh flex-col">
       <BuilderTopBar
         form={form}
         workspaceSlug={workspaceSlug}
@@ -129,8 +129,8 @@ function BuilderPage() {
         isPublishing={publishForm.isPending}
       />
 
-      <div className="grid flex-1 grid-cols-[260px_1fr_320px] overflow-hidden">
-        <aside className="overflow-hidden border-r border-line bg-surface">
+      <div className="grid min-h-0 flex-1 grid-rows-[180px_minmax(0,1fr)] overflow-hidden lg:grid-cols-[260px_minmax(0,1fr)_320px] lg:grid-rows-1">
+        <aside className="overflow-hidden border-b border-line bg-surface lg:border-b-0 lg:border-r">
           <FieldList
             fields={form.fields}
             endings={form.endings}
@@ -143,9 +143,11 @@ function BuilderPage() {
           />
         </aside>
 
-        <CenterPreview form={form} selection={selection} />
+        <div className="hidden min-w-0 lg:block">
+          <CenterPreview form={form} selection={selection} />
+        </div>
 
-        <aside className="overflow-y-auto border-l border-line bg-surface p-4">
+        <aside className="min-w-0 overflow-y-auto bg-surface p-4 lg:border-l lg:border-line">
           {selection.kind === "welcome" ? (
             <WelcomeSettings
               welcome={form.welcomeScreen}

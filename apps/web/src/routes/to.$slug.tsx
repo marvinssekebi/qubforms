@@ -33,7 +33,7 @@ function PublicFormPage() {
 function LiveForm({ form }: { form: PublicFormDto }) {
   const handlers = useResponsePipeline(form, "live");
   return (
-    <div className="h-screen w-screen">
+    <div className="h-dvh w-screen">
       <FormFlow form={form} mode="live" handlers={handlers} />
     </div>
   );
