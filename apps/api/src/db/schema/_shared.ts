@@ -1,5 +1,6 @@
 import { customType } from "drizzle-orm/pg-core";
 import {
+  DIGEST_CADENCES,
   FIELD_SIZES,
   FIELD_TYPES,
   FORM_STATUSES,
@@ -38,3 +39,4 @@ export const fieldTypeEnum = pgEnum("field_type", FIELD_TYPES);
 export const variableTypeEnum = pgEnum("variable_type", VARIABLE_TYPES);
 export const themeAlignmentEnum = pgEnum("theme_alignment", THEME_ALIGNMENTS);
 export const fieldSizeEnum = pgEnum("field_size", FIELD_SIZES);
+export const digestCadenceEnum = pgEnum("digest_cadence", DIGEST_CADENCES);

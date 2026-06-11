@@ -6,7 +6,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { citext, memberRoleEnum } from "./_shared";
+import { citext, digestCadenceEnum, memberRoleEnum } from "./_shared";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -64,6 +64,8 @@ export const workspaces = pgTable("workspaces", {
   ownerId: uuid("owner_id")
     .notNull()
     .references(() => users.id, { onDelete: "restrict" }),
+  digestCadence: digestCadenceEnum("digest_cadence").notNull().default("off"),
+  digestLastSentAt: timestamp("digest_last_sent_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
