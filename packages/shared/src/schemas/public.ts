@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { VIEW_EVENT_KINDS } from "../constants.js";
-import { answerValueSchema } from "../fields/answers.js";
+import { VIEW_EVENT_KINDS } from "../constants";
+import { answerValueSchema } from "../fields/answers";
 
 /** Public response/answer/event request schemas (spec §6 public endpoints). */
 

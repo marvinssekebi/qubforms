@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { FieldType } from "../constants.js";
-import type { AnswerValue, FieldProperties } from "../domain.js";
+import type { FieldType } from "../constants";
+import type { AnswerValue, FieldProperties } from "../domain";
 
 /**
  * Per-type answer value schemas (spec §5.1). The renderer validates for UX and
