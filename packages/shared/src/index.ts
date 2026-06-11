@@ -14,4 +14,5 @@ export * from "./schemas/integrations";
 export * from "./schemas/logic";
 export * from "./schemas/public";
 export * from "./schemas/results";
+export * from "./schemas/themes";
 export * from "./schemas/workspace";

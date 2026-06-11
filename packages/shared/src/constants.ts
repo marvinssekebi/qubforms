@@ -100,6 +100,10 @@ export type ThemeAlignment = (typeof THEME_ALIGNMENTS)[number];
 export const FIELD_SIZES = ["sm", "md", "lg"] as const;
 export type FieldSize = (typeof FIELD_SIZES)[number];
 
+/** Fonts the renderer can load; powers the theme editor <select> and validation. */
+export const FONT_FAMILIES = ["Inter", "Poppins", "IBM Plex Mono"] as const;
+export type FontFamily = (typeof FONT_FAMILIES)[number];
+
 export const RATING_ICONS = ["star", "heart", "thumb"] as const;
 export type RatingIcon = (typeof RATING_ICONS)[number];
 
