@@ -1,7 +1,8 @@
 import { and, eq, isNull, or } from "drizzle-orm";
-import type { ThemeColors, ThemeDto } from "@qub/shared";
+import type { CreateThemeInput, ThemeColors, ThemeDto, UpdateThemeInput } from "@qub/shared";
 import { db } from "../db/client";
 import { themes } from "../db/schema/index";
+import { assertOwnedTheme } from "./theme.guard";
 
 type ThemeRow = typeof themes.$inferSelect;
 
@@ -88,4 +89,65 @@ export async function listThemesForWorkspace(workspaceId: string): Promise<Theme
     .from(themes)
     .where(or(isNull(themes.workspaceId), eq(themes.workspaceId, workspaceId)));
   return rows.map(toThemeDto);
+}
+
+/** Create a workspace-scoped theme. */
+export async function createTheme(
+  workspaceId: string,
+  input: CreateThemeInput,
+): Promise<ThemeDto> {
+  const [row] = await db
+    .insert(themes)
+    .values({
+      workspaceId,
+      name: input.name,
+      fontFamily: input.fontFamily,
+      colors: input.colors,
+      backgroundImageUrl: input.backgroundImageUrl,
+      backgroundBrightness: input.backgroundBrightness,
+      alignment: input.alignment,
+      fieldSize: input.fieldSize,
+      cornerRadius: input.cornerRadius,
+    })
+    .returning();
+  return toThemeDto(row);
+}
+
+/** Update a workspace-scoped theme (built-ins/other workspaces rejected). */
+export async function updateTheme(
+  workspaceId: string,
+  themeId: string,
+  patch: UpdateThemeInput,
+): Promise<ThemeDto> {
+  const existing = await getThemeById(themeId);
+  assertOwnedTheme(existing, workspaceId);
+  const [row] = await db
+    .update(themes)
+    .set({
+      ...(patch.name !== undefined ? { name: patch.name } : {}),
+      ...(patch.fontFamily !== undefined ? { fontFamily: patch.fontFamily } : {}),
+      ...(patch.colors !== undefined ? { colors: patch.colors } : {}),
+      ...(patch.backgroundImageUrl !== undefined
+        ? { backgroundImageUrl: patch.backgroundImageUrl }
+        : {}),
+      ...(patch.backgroundBrightness !== undefined
+        ? { backgroundBrightness: patch.backgroundBrightness }
+        : {}),
+      ...(patch.alignment !== undefined ? { alignment: patch.alignment } : {}),
+      ...(patch.fieldSize !== undefined ? { fieldSize: patch.fieldSize } : {}),
+      ...(patch.cornerRadius !== undefined ? { cornerRadius: patch.cornerRadius } : {}),
+    })
+    .where(eq(themes.id, themeId))
+    .returning();
+  return toThemeDto(row);
+}
+
+/**
+ * Delete a workspace-scoped theme. Forms referencing it fall back to null via
+ * the `onDelete: "set null"` FK and resolve to the default theme at render time.
+ */
+export async function deleteTheme(workspaceId: string, themeId: string): Promise<void> {
+  const existing = await getThemeById(themeId);
+  assertOwnedTheme(existing, workspaceId);
+  await db.delete(themes).where(eq(themes.id, themeId));
 }
