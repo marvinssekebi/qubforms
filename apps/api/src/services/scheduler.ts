@@ -5,6 +5,7 @@ import { forms } from "../db/schema/index";
 import { logger } from "../lib/logger";
 import { processDueDeliveries } from "./integrations/webhook.service";
 import { deleteIncompleteOlderThan } from "./public.service";
+import { runDigests } from "./digest/digest.service";
 
 /** Auto-close forms whose scheduled close time has passed (spec §2 node-cron). */
 async function closeScheduledForms(): Promise<void> {
@@ -41,5 +42,11 @@ export function startScheduler(): void {
     );
   });
 
-  logger.info("⏰ Scheduler started (webhook retries, form closes, cleanup)");
+  // Scheduled activity digests — daily at 08:00 server time; the job decides
+  // which workspaces/forms are due (spec §digest).
+  cron.schedule("0 8 * * *", () => {
+    void runDigests().catch((err) => logger.error({ err }, "digest job failed"));
+  });
+
+  logger.info("⏰ Scheduler started (webhook retries, form closes, cleanup, digests)");
 }
