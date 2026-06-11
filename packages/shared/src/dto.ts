@@ -1,4 +1,5 @@
 import type {
+  DigestCadence,
   FieldType,
   FormStatus,
   ThemeAlignment,
@@ -69,6 +70,7 @@ export interface WorkspaceDetailDto {
   slug: string;
   ownerId: string;
   role: import("./constants").MemberRole;
+  digestCadence: DigestCadence;
   members: WorkspaceMemberDto[];
   invites: WorkspaceInviteDto[];
 }

@@ -5,6 +5,7 @@ import {
   type InvitePreviewDto,
   type MemberRole,
   type UpdateMemberRoleInput,
+  type UpdateWorkspaceInput,
   type WorkspaceDetailDto,
   type WorkspaceInviteDto,
   type WorkspaceMemberDto,
@@ -112,18 +113,22 @@ export async function getWorkspaceDetail(
     slug: workspace.slug,
     ownerId: workspace.ownerId,
     role,
+    digestCadence: workspace.digestCadence,
     members,
     invites,
   };
 }
 
-export async function renameWorkspace(
+export async function updateWorkspace(
   userId: string,
   workspaceId: string,
-  name: string,
+  input: UpdateWorkspaceInput,
 ): Promise<WorkspaceDetailDto> {
   await requireWorkspaceRole(userId, workspaceId, "owner");
-  await db.update(workspaces).set({ name }).where(eq(workspaces.id, workspaceId));
+  const patch: Partial<typeof workspaces.$inferInsert> = {};
+  if (input.name !== undefined) patch.name = input.name;
+  if (input.digestCadence !== undefined) patch.digestCadence = input.digestCadence;
+  await db.update(workspaces).set(patch).where(eq(workspaces.id, workspaceId));
   return getWorkspaceDetail(userId, workspaceId);
 }
 

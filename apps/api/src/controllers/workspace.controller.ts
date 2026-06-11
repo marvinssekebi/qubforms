@@ -8,7 +8,7 @@ export async function getDetail(req: Request, res: Response) {
   res.json(await ws.getWorkspaceDetail(uid(req), wid(req)));
 }
 export async function rename(req: Request, res: Response) {
-  res.json(await ws.renameWorkspace(uid(req), wid(req), req.body.name));
+  res.json(await ws.updateWorkspace(uid(req), wid(req), req.body));
 }
 export async function invite(req: Request, res: Response) {
   res.status(201).json(await ws.inviteMember(uid(req), wid(req), req.body));
