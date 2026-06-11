@@ -2,6 +2,7 @@ import type {
   ApiKeyDto,
   CreatedApiKeyDto,
   CreateApiKeyInput,
+  DigestCadence,
   InviteMemberInput,
   InvitePreviewDto,
   MemberRole,
@@ -23,6 +24,8 @@ export const settingsApi = {
   workspaceDetail: (wsId: string) => api.get<WorkspaceDetailDto>(`/workspaces/${wsId}`),
   renameWorkspace: (wsId: string, name: string) =>
     api.patch<WorkspaceDetailDto>(`/workspaces/${wsId}`, { name }),
+  updateWorkspaceDigest: (wsId: string, digestCadence: DigestCadence) =>
+    api.patch<WorkspaceDetailDto>(`/workspaces/${wsId}`, { digestCadence }),
   invite: (wsId: string, input: InviteMemberInput) =>
     api.post<WorkspaceInviteDto>(`/workspaces/${wsId}/invites`, input),
   revokeInvite: (wsId: string, inviteId: string) =>

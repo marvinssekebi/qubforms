@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   qk,
   type AuthSession,
+  type DigestCadence,
   type InviteMemberInput,
   type MemberRole,
 } from "@qub/shared";
@@ -51,6 +52,16 @@ export function useRenameWorkspace(wsId: string) {
       qc.invalidateQueries({ queryKey: qk.me() }); // workspace name in switcher
       toast.success("Workspace renamed.");
     },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useUpdateWorkspaceDigest(wsId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (digestCadence: DigestCadence) =>
+      settingsApi.updateWorkspaceDigest(wsId, digestCadence),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.workspaceDetail(wsId) }),
     onError: (e: Error) => toast.error(e.message),
   });
 }

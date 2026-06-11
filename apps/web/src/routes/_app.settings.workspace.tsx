@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trash2, X } from "lucide-react";
-import { ROLE_RANK, type MemberRole, type WorkspaceDetailDto } from "@qub/shared";
+import { ROLE_RANK, type DigestCadence, type MemberRole, type WorkspaceDetailDto } from "@qub/shared";
 import { useAuth } from "@/auth/AuthProvider";
 import { SettingsShell, SettingsSection } from "@/features/settings/SettingsShell";
 import {
@@ -10,6 +10,7 @@ import {
   useRenameWorkspace,
   useRevokeInvite,
   useUpdateMemberRole,
+  useUpdateWorkspaceDigest,
   useWorkspaceDetail,
 } from "@/features/settings/hooks";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ function WorkspacePanels({ detail }: { detail: WorkspaceDetailDto }) {
   const isOwner = detail.role === "owner";
   const isAdmin = ROLE_RANK[detail.role] >= ROLE_RANK.admin;
   const rename = useRenameWorkspace(detail.id);
+  const updateDigest = useUpdateWorkspaceDigest(detail.id);
   const invite = useInviteMember(detail.id);
   const revoke = useRevokeInvite(detail.id);
   const removeMember = useRemoveMember(detail.id);
@@ -83,6 +85,23 @@ function WorkspacePanels({ detail }: { detail: WorkspaceDetailDto }) {
             </Button>
           ) : null}
         </div>
+      </SettingsSection>
+
+      <SettingsSection title="Email digests" description="A periodic summary of responses, sent to the workspace owner.">
+        <label className="flex items-center gap-3">
+          <span className="text-sm font-medium text-ink">Send me a digest</span>
+          <select
+            value={detail.digestCadence}
+            disabled={!isOwner}
+            onChange={(e) => updateDigest.mutate(e.target.value as DigestCadence)}
+            className="h-9 rounded-lg border border-line bg-surface px-2 text-sm"
+          >
+            <option value="off">Off</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </label>
       </SettingsSection>
 
       <SettingsSection title="Members" description={`${detail.members.length} member${detail.members.length === 1 ? "" : "s"}`}>
