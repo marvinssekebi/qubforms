@@ -35,6 +35,8 @@ export function summarizeField(
       return summarizeMatrix(properties, values);
     case "file_upload":
       return summarizeFile(values);
+    case "slider":
+      return summarizeStat(values);
     case "statement":
     case "question_group":
       return { kind: "none" };
@@ -136,6 +138,21 @@ function summarizeFile(values: AnswerValue[]): SummaryData {
     .filter((v): v is { fileUrl: string; fileName: string; sizeBytes: number } => "fileUrl" in v)
     .map((v) => ({ fileName: v.fileName, fileUrl: v.fileUrl }));
   return { kind: "file", files };
+}
+
+function summarizeStat(values: AnswerValue[], symbol?: string): SummaryData {
+  const nums = values.filter((v): v is { number: number } => "number" in v).map((v) => v.number);
+  const count = nums.length;
+  const sum = nums.reduce((a, b) => a + b, 0);
+  return {
+    kind: "stat",
+    average: count ? round(sum / count) : 0,
+    min: count ? Math.min(...nums) : 0,
+    max: count ? Math.max(...nums) : 0,
+    sum: round(sum),
+    count,
+    symbol,
+  };
 }
 
 function summarizeText(values: AnswerValue[]): SummaryData {

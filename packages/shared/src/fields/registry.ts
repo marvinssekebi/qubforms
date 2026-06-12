@@ -137,6 +137,14 @@ export const FIELD_REGISTRY: Record<FieldType, FieldTypeMeta> = {
     description: "A numeric opinion scale.",
     collectsAnswer: true,
   },
+  slider: {
+    type: "slider",
+    label: "Slider",
+    icon: "SlidersHorizontal",
+    group: "rating",
+    description: "Drag along a continuous scale.",
+    collectsAnswer: true,
+  },
   nps: {
     type: "nps",
     label: "Net Promoter Score®",

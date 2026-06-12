@@ -141,6 +141,15 @@ export function validateAnswer(
     case "nps":
       if (!("number" in value)) return err("Please pick a value");
       return ok;
+    case "slider": {
+      if (!("number" in value)) return err("Please pick a value");
+      const min = properties.min ?? 0;
+      const max = properties.max ?? 100;
+      const step = properties.step ?? 1;
+      if (value.number < min || value.number > max) return err(`Must be between ${min} and ${max}`);
+      if (step > 0 && Math.abs((value.number - min) % step) > 1e-9) return err(`Must be in steps of ${step}`);
+      return ok;
+    }
     case "yes_no":
     case "legal":
       if (!("boolean" in value)) return err("Please choose an option");

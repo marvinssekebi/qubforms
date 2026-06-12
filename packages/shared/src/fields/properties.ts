@@ -79,6 +79,15 @@ export const opinionScaleProps = z.object({
   labels: labelsSchema.default({ left: "", center: "", right: "" }),
 });
 
+export const sliderProps = z.object({
+  min: z.number().default(0),
+  max: z.number().default(100),
+  step: z.number().positive().default(1),
+  labels: z
+    .object({ left: z.string().max(60).default(""), right: z.string().max(60).default("") })
+    .default({ left: "", right: "" }),
+});
+
 export const npsProps = z.object({});
 
 export const rankingProps = z.object({
@@ -126,6 +135,7 @@ export const FIELD_PROPERTY_SCHEMAS = {
   date: dateProps,
   rating: ratingProps,
   opinion_scale: opinionScaleProps,
+  slider: sliderProps,
   nps: npsProps,
   ranking: rankingProps,
   matrix: matrixProps,

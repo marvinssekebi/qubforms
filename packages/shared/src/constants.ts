@@ -54,6 +54,7 @@ export const FIELD_TYPES = [
   "date",
   "rating",
   "opinion_scale",
+  "slider",
   "nps",
   "ranking",
   "matrix",

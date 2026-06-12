@@ -40,6 +40,9 @@ export interface FieldProperties {
   separator?: "/" | "-" | ".";
   min?: number | null;
   max?: number | null;
+  step?: number;
+  decimals?: 0 | 2;
+  use24Hour?: boolean;
   currency?: string;
   defaultCountry?: string;
   acceptedFileTypes?: string[];

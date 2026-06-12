@@ -85,6 +85,8 @@ export function FieldInput(props: FieldInputProps) {
     case "opinion_scale":
     case "nps":
       return <ScaleInput {...props} />;
+    case "slider":
+      return <SliderInput {...props} />;
     case "ranking":
       return <RankingInput {...props} />;
     case "matrix":
@@ -356,6 +358,35 @@ function ScaleInput({ field, value, onChange, disabled }: FieldInputProps) {
         <div className="mt-2 flex justify-between text-xs opacity-70">
           <span>Not at all likely</span>
           <span>Extremely likely</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function SliderInput({ field, value, onChange, disabled }: FieldInputProps) {
+  const min = field.properties.min ?? 0;
+  const max = field.properties.max ?? 100;
+  const step = field.properties.step ?? 1;
+  const current = value && "number" in value ? value.number : Math.round((min + max) / 2);
+  const labels = field.properties.labels;
+  return (
+    <div className="w-full">
+      <div className="mb-2 text-3xl font-bold" style={{ color: "var(--q-answer)" }}>{current}</div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={current}
+        disabled={disabled}
+        onChange={(e) => onChange({ number: Number(e.target.value) })}
+        className="w-full accent-[var(--q-answer)]"
+      />
+      {labels && (labels.left || labels.right) ? (
+        <div className="mt-1 flex justify-between text-xs opacity-70">
+          <span>{labels.left}</span>
+          <span>{labels.right}</span>
         </div>
       ) : null}
     </div>

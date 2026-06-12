@@ -219,6 +219,25 @@ function TypeSpecific({
           </div>
         </div>
       );
+    case "slider":
+      return (
+        <div className="space-y-3">
+          <NumberField label="Minimum" value={p.min ?? 0} onChange={(v) => setProp({ min: v ?? 0 })} />
+          <NumberField label="Maximum" value={p.max ?? 100} onChange={(v) => setProp({ max: v ?? 100 })} />
+          <NumberField label="Step" value={p.step ?? 1} onChange={(v) => setProp({ step: v ?? 1 })} />
+          <div className="grid grid-cols-2 gap-2">
+            {(["left", "right"] as const).map((side) => (
+              <Input
+                key={side}
+                placeholder={side}
+                value={p.labels?.[side] ?? ""}
+                onChange={(e) => setProp({ labels: { ...(p.labels ?? {}), [side]: e.target.value } })}
+                className="h-9 text-xs"
+              />
+            ))}
+          </div>
+        </div>
+      );
     case "phone":
       return (
         <Input
