@@ -81,3 +81,19 @@ export const formViewEvents = pgTable(
     ),
   ],
 );
+
+export const responseFieldViews = pgTable(
+  "response_field_views",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    responseId: uuid("response_id")
+      .notNull()
+      .references(() => responses.id, { onDelete: "cascade" }),
+    fieldRef: text("field_ref").notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    unique("response_field_views_response_field_unique").on(t.responseId, t.fieldRef),
+    index("response_field_views_response_idx").on(t.responseId),
+  ],
+);
