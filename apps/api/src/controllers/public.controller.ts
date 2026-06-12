@@ -43,3 +43,11 @@ export async function recordEvent(req: Request, res: Response) {
   await publicService.recordEvent(String(req.params.slug), req.body.kind, ctxOf(req));
   res.status(204).end();
 }
+
+export async function recordFieldViews(req: Request, res: Response) {
+  await publicService.recordFieldViews(
+    String(req.params.responseId),
+    req.body.fieldRefs,
+  );
+  res.status(204).end();
+}

@@ -18,6 +18,7 @@ import {
   formViewEvents,
   forms,
   hiddenFields as hiddenFieldsTable,
+  responseFieldViews,
   responses,
 } from "../db/schema/index";
 import type { PublishStructure } from "./forms/serialize";
@@ -336,6 +337,29 @@ export async function recordEvent(
     deviceType: ctx.deviceType ?? null,
     ipHash: ctx.ip ? hashIp(ctx.ip) : null,
   });
+}
+
+/**
+ * Record which questions a response reached (spec: drop-off analytics). Idempotent
+ * per (response, field) via the unique constraint. Silently ignores an unknown
+ * responseId so a late beacon after cleanup never errors. Accepts reach even on a
+ * completed response — the final pagehide beacon may arrive after submit.
+ */
+export async function recordFieldViews(
+  responseId: string,
+  fieldRefs: string[],
+): Promise<void> {
+  if (fieldRefs.length === 0) return;
+  const exists = await db.query.responses.findFirst({
+    where: eq(responses.id, responseId),
+    columns: { id: true },
+  });
+  if (!exists) return;
+  const unique = [...new Set(fieldRefs)];
+  await db
+    .insert(responseFieldViews)
+    .values(unique.map((fieldRef) => ({ responseId, fieldRef })))
+    .onConflictDoNothing();
 }
 
 /** Cleanup of stale partial responses (used by the cron job in later phases). */

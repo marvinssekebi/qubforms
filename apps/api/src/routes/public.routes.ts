@@ -2,6 +2,7 @@ import { Router, type Router as ExpressRouter } from "express";
 import { z } from "zod";
 import {
   eventSchema,
+  fieldViewsSchema,
   patchAnswersSchema,
   startResponseSchema,
   submitResponseSchema,
@@ -52,6 +53,12 @@ publicRouter.post(
   publicIngestLimiter,
   validate({ params: slugParams, body: eventSchema }),
   asyncHandler(ctrl.recordEvent),
+);
+publicRouter.post(
+  "/responses/:responseId/field-views",
+  publicIngestLimiter,
+  validate({ params: responseParams, body: fieldViewsSchema }),
+  asyncHandler(ctrl.recordFieldViews),
 );
 
 // Answer-file uploads for file_upload questions (real storage, spec §5.1).
