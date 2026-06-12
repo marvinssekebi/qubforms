@@ -87,6 +87,15 @@ export interface ThemeConfig {
   cornerRadius: number;
 }
 
+export interface AddressValue {
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+
 /** Normalized answer value union (spec §3 answers). Refined in Phase 2. */
 export type AnswerValue =
   | { text: string }
@@ -99,7 +108,9 @@ export type AnswerValue =
   | { phone: string }
   | { fileUrl: string; fileName: string; sizeBytes: number }
   | { ranking: string[] }
-  | { matrix: Record<string, string> };
+  | { matrix: Record<string, string> }
+  | { time: string }
+  | { address: AddressValue };
 
 export interface ResponseMetadata {
   userAgent?: string;

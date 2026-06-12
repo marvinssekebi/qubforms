@@ -60,6 +60,7 @@ export type SummaryData =
     }
   | { kind: "file"; files: { fileName: string; fileUrl: string }[] }
   | { kind: "text"; samples: string[] }
+  | { kind: "stat"; average: number; min: number; max: number; sum: number; count: number; symbol?: string }
   | { kind: "none" };
 
 export interface SummaryFieldDto {

@@ -26,6 +26,14 @@ export function answerToText(value: AnswerValue | null | undefined): string {
   if ("ranking" in value) return value.ranking.join(", ");
   if ("matrix" in value) return Object.values(value.matrix).join(", ");
   if ("fileUrl" in value) return value.fileName;
+  if ("time" in value) return value.time;
+  if ("address" in value) {
+    const a = value.address;
+    const parts = [a.line1, a.line2, a.city, `${a.state} ${a.postalCode}`.trim(), a.country]
+      .map((s) => (s ?? "").trim())
+      .filter(Boolean);
+    return parts.join(", ");
+  }
   return "";
 }
 

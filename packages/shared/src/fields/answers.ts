@@ -19,6 +19,17 @@ export const answerValueSchema = z.union([
   z.object({ fileUrl: z.string(), fileName: z.string(), sizeBytes: z.number() }),
   z.object({ ranking: z.array(z.string()) }),
   z.object({ matrix: z.record(z.string()) }),
+  z.object({ time: z.string() }),
+  z.object({
+    address: z.object({
+      line1: z.string(),
+      line2: z.string().optional(),
+      city: z.string(),
+      state: z.string(),
+      postalCode: z.string(),
+      country: z.string(),
+    }),
+  }),
 ]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -47,6 +58,8 @@ function isEmpty(value: AnswerValue | null): boolean {
   if ("matrix" in value) return Object.keys(value.matrix).length === 0;
   if ("ranking" in value) return value.ranking.length === 0;
   if ("fileUrl" in value) return !value.fileName;
+  if ("time" in value) return value.time.trim() === "";
+  if ("address" in value) return value.address.line1.trim() === "";
   return false; // number / boolean / date are non-empty when present
 }
 

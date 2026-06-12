@@ -170,6 +170,16 @@ function FieldData({ data }: { data: SummaryData }) {
           ))}
         </ul>
       );
+    case "stat":
+      return (
+        <div className="flex flex-wrap gap-6">
+          <Average value={data.average} label="Average" />
+          <Average value={data.min} label="Min" />
+          <Average value={data.max} label="Max" />
+          <Average value={data.sum} label="Sum" />
+          <Average value={data.count} label="Responses" />
+        </div>
+      );
     case "none":
       return <Empty />;
   }

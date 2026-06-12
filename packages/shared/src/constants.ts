@@ -123,3 +123,19 @@ export type DigestCadence = (typeof DIGEST_CADENCES)[number];
 /** Form-level cadence adds `inherit` (use the workspace roll-up). */
 export const FORM_DIGEST_CADENCES = ["inherit", ...DIGEST_CADENCES] as const;
 export type FormDigestCadence = (typeof FORM_DIGEST_CADENCES)[number];
+
+/** Curated ISO-4217 currencies offered by the `currency` field type. */
+export const CURRENCIES = [
+  { code: "USD", symbol: "$" },
+  { code: "EUR", symbol: "€" },
+  { code: "GBP", symbol: "£" },
+  { code: "CAD", symbol: "$" },
+  { code: "AUD", symbol: "$" },
+  { code: "JPY", symbol: "¥" },
+  { code: "CHF", symbol: "CHF" },
+  { code: "INR", symbol: "₹" },
+  { code: "BRL", symbol: "R$" },
+  { code: "MXN", symbol: "$" },
+] as const;
+export type CurrencyCode = (typeof CURRENCIES)[number]["code"];
+export const CURRENCY_CODES = CURRENCIES.map((c) => c.code) as [CurrencyCode, ...CurrencyCode[]];
