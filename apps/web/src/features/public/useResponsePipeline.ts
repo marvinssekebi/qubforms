@@ -36,6 +36,17 @@ export function useResponsePipeline(
   const flushTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const storageKey = `qubforms:response:${form.slug}`;
 
+  const reachBuffer = React.useRef<Set<string>>(new Set());
+  const reachTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const flushReach = React.useCallback(() => {
+    const id = responseId.current;
+    if (!id || reachBuffer.current.size === 0) return; // keep buffer until a response exists
+    const refs = [...reachBuffer.current];
+    reachBuffer.current.clear();
+    publicApi.fieldViewsBeacon(id, refs);
+  }, []);
+
   // `view` beacon once on mount (live only).
   React.useEffect(() => {
     if (mode !== "live") return;
@@ -45,6 +56,15 @@ export function useResponsePipeline(
       const saved = localStorage.getItem(storageKey);
       if (saved) responseId.current = saved;
     }
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flushReach();
+    };
+    window.addEventListener("pagehide", flushReach);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", flushReach);
+      document.removeEventListener("visibilitychange", onHide);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -60,11 +80,12 @@ export function useResponsePipeline(
           responseId.current = id;
           localStorage.setItem(storageKey, id);
           publicApi.event(form.slug, "start", deviceType());
+          flushReach();
           return id;
         });
     }
     return starting.current;
-  }, [form.slug, form.hiddenFields, storageKey]);
+  }, [form.slug, form.hiddenFields, storageKey, flushReach]);
 
   const flush = React.useCallback(async () => {
     if (buffer.current.size === 0) return;
@@ -87,6 +108,11 @@ export function useResponsePipeline(
       buffer.current.set(fieldRef, value);
       clearTimeout(flushTimer.current);
       flushTimer.current = setTimeout(() => void flush(), 800);
+    },
+    onReach: (fieldRef: string) => {
+      reachBuffer.current.add(fieldRef);
+      clearTimeout(reachTimer.current);
+      reachTimer.current = setTimeout(() => flushReach(), 1500);
     },
     onSubmit: async (answers) => {
       clearTimeout(flushTimer.current);
