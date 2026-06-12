@@ -23,6 +23,8 @@ import { QuestionView } from "./QuestionView";
 export interface FormFlowHandlers {
   /** Fired once on first interaction (start the partial response). */
   onStart?: () => void;
+  /** Fired when a question is actually shown (drop-off reach tracking). */
+  onReach?: (fieldRef: string) => void;
   /** Debounced partial save of a single answer. */
   onSaveAnswer?: (fieldRef: string, value: AnswerValue | null) => void;
   /** Finalize; resolves with the ending to show + redirect. */
@@ -109,6 +111,14 @@ export function FormFlow({
     () => buildRecallValues(answersMap, currentRef ? flow.varsAt[currentRef] ?? flow.variables : flow.variables),
     [answersMap, flow, currentRef],
   );
+
+  const handlersRef = React.useRef(handlers);
+  handlersRef.current = handlers;
+
+  React.useEffect(() => {
+    if (onWelcome || ending || !currentRef) return;
+    handlersRef.current.onReach?.(currentRef);
+  }, [currentRef, onWelcome, ending]);
 
   const markStarted = React.useCallback(() => {
     if (startedRef.current) return;
