@@ -11,6 +11,7 @@ import {
 import { Eye, Play, CheckCircle2, Percent, Clock } from "lucide-react";
 import type { InsightsDto } from "@qub/shared";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/cn";
 import { useInsights } from "./hooks";
 
 export function InsightsView({ formId }: { formId: string }) {
@@ -54,20 +55,27 @@ export function InsightsView({ formId }: { formId: string }) {
         {data.funnel.length === 0 ? (
           <Empty>Add questions to see the funnel.</Empty>
         ) : (
-          <Funnel data={data} />
+          <Funnel steps={data.funnel} />
         )}
       </Section>
     </div>
   );
 }
 
-function Funnel({ data }: { data: InsightsDto }) {
-  const max = Math.max(data.submissions, ...data.funnel.map((f) => f.answered), 1);
+function Funnel({ steps }: { steps: InsightsDto["funnel"] }) {
+  const maxReached = Math.max(...steps.map((s) => s.reached), 1);
+  const worstRef = steps.reduce(
+    (acc, s) => (s.dropOff > acc.drop ? { ref: s.fieldRef, drop: s.dropOff } : acc),
+    { ref: "", drop: 0 },
+  ).ref;
+
   return (
-    <div className="space-y-2">
-      {data.funnel.map((step, i) => {
-        const pct = Math.round((step.answered / max) * 100);
-        const dropFromStart = data.submissions > 0 ? Math.round((step.answered / data.submissions) * 100) : 0;
+    <div className="space-y-3">
+      {steps.map((step, i) => {
+        const trackPct = Math.round((step.reached / maxReached) * 100);
+        const answeredPct =
+          step.reached > 0 ? Math.min(Math.round((step.answered / step.reached) * 100), 100) : 0;
+        const isWorst = step.fieldRef === worstRef && step.dropOff > 0;
         return (
           <div key={step.fieldRef} className="flex items-center gap-3">
             <span className="w-6 shrink-0 text-right text-xs text-muted">{i + 1}</span>
@@ -75,14 +83,30 @@ function Funnel({ data }: { data: InsightsDto }) {
               {step.title}
             </span>
             <div className="h-6 flex-1 overflow-hidden rounded bg-canvas">
+              {/* faint track = reached; filled portion = answered */}
               <div
-                className="flex h-full items-center justify-end rounded bg-brand px-2 text-xs font-medium text-brand-fg"
-                style={{ width: `${Math.max(pct, 4)}%` }}
+                className="h-full rounded bg-brand/20"
+                style={{ width: `${Math.max(trackPct, 2)}%` }}
               >
-                {step.answered}
+                {step.answered > 0 ? (
+                  <div
+                    className="flex h-full items-center justify-end rounded bg-brand px-2 text-xs font-medium text-brand-fg"
+                    style={{ width: `${Math.max(answeredPct, 4)}%` }}
+                  >
+                    {step.answered}
+                  </div>
+                ) : null}
               </div>
             </div>
-            <span className="w-12 shrink-0 text-right text-xs text-muted">{dropFromStart}%</span>
+            <span
+              className={cn(
+                "w-20 shrink-0 text-right text-xs",
+                isWorst ? "font-semibold text-amber-600" : "text-muted",
+              )}
+              title={`${step.dropOff} of ${step.reached} reached dropped off`}
+            >
+              {step.dropOffRate}% drop
+            </span>
           </div>
         );
       })}
