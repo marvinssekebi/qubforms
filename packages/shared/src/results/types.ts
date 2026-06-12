@@ -18,8 +18,14 @@ export interface FunnelStep {
   fieldRef: string;
   title: string;
   type: FieldType;
-  /** Completed responses that answered this question. */
+  /** Responses (partial + completed) that actually reached this question. */
+  reached: number;
+  /** Responses (partial + completed) that answered this question. */
   answered: number;
+  /** reached − answered: responses that saw this question but abandoned at it. */
+  dropOff: number;
+  /** dropOff / reached, as a 0–100 percentage. */
+  dropOffRate: number;
 }
 
 export interface InsightsDto {
