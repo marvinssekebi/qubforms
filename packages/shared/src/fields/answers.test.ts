@@ -28,3 +28,10 @@ describe("currency validation", () => {
   it("rejects above max", () => expect(validateAnswer("currency", props, true, { number: 5000 }).ok).toBe(false));
   it("rejects negative", () => expect(validateAnswer("currency", props, true, { number: -1 }).ok).toBe(false));
 });
+
+describe("address validation", () => {
+  const full = { line1: "1 Main St", city: "Austin", state: "TX", postalCode: "78701", country: "US" };
+  it("accepts a full address", () => expect(validateAnswer("address", {}, true, { address: full }).ok).toBe(true));
+  it("rejects a missing city", () => expect(validateAnswer("address", {}, true, { address: { ...full, city: "" } }).ok).toBe(false));
+  it("rejects an unknown country", () => expect(validateAnswer("address", {}, true, { address: { ...full, country: "ZZ" } }).ok).toBe(false));
+});

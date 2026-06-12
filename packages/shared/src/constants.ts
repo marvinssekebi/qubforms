@@ -62,6 +62,7 @@ export const FIELD_TYPES = [
   "matrix",
   "file_upload",
   "website",
+  "address",
   "legal",
   "statement",
   "question_group",

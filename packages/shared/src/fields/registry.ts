@@ -193,6 +193,14 @@ export const FIELD_REGISTRY: Record<FieldType, FieldTypeMeta> = {
     description: "Let respondents upload a file.",
     collectsAnswer: true,
   },
+  address: {
+    type: "address",
+    label: "Address",
+    icon: "MapPin",
+    group: "contact",
+    description: "Collect a postal address.",
+    collectsAnswer: true,
+  },
   legal: {
     type: "legal",
     label: "Legal",

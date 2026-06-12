@@ -1,5 +1,5 @@
 import type { FieldDto, FieldProperties, UpdateFieldInput } from "@qub/shared";
-import { CURRENCIES, FIELD_REGISTRY } from "@qub/shared";
+import { COUNTRIES, CURRENCIES, FIELD_REGISTRY } from "@qub/shared";
 import { Input } from "@/components/ui/input";
 import { Toggle, SettingRow } from "@/components/ui/toggle";
 import { ChoicesEditor } from "./ChoicesEditor";
@@ -278,6 +278,15 @@ function TypeSpecific({
           label="Max file size (MB)"
           value={(p.maxFileSizeMb as number) ?? 10}
           onChange={(v) => setProp({ maxFileSizeMb: clamp(v ?? 10, 1, 100) })}
+        />
+      );
+    case "address":
+      return (
+        <SelectField
+          label="Default country"
+          value={(p.defaultCountry as string) ?? "US"}
+          options={COUNTRIES.map((c) => ({ value: c.code, label: c.name }))}
+          onChange={(v) => setProp({ defaultCountry: v })}
         />
       );
     case "legal":

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { FieldType } from "../constants";
+import { COUNTRIES } from "../countries";
 import type { AnswerValue, FieldProperties } from "../domain";
 
 /**
@@ -177,6 +178,14 @@ export function validateAnswer(
     case "file_upload":
       if (!("fileUrl" in value)) return err("Please upload a file");
       return ok;
+    case "address": {
+      if (!("address" in value)) return err("Please fill in the address");
+      const a = value.address;
+      if (!a.line1.trim() || !a.city.trim() || !a.postalCode.trim() || !a.country.trim())
+        return err("Please complete the required address fields");
+      if (!COUNTRIES.some((c) => c.code === a.country)) return err("Please choose a country");
+      return ok;
+    }
     default:
       return ok;
   }

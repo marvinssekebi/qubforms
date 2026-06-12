@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CURRENCY_CODES, FIELD_TYPES, RATING_ICONS, type FieldType } from "../constants";
+import { COUNTRY_CODES } from "../countries";
 
 /**
  * Per-type field `properties` schemas (spec §5.1). Each field type owns a Zod
@@ -116,6 +117,8 @@ export const fileUploadProps = z.object({
 
 export const websiteProps = z.object({});
 
+export const addressProps = z.object({ defaultCountry: z.enum(COUNTRY_CODES).default("US") });
+
 export const legalProps = z.object({
   acceptLabel: z.string().max(60).default("I accept"),
   declineLabel: z.string().max(60).default("I don't accept"),
@@ -152,6 +155,7 @@ export const FIELD_PROPERTY_SCHEMAS = {
   matrix: matrixProps,
   file_upload: fileUploadProps,
   website: websiteProps,
+  address: addressProps,
   legal: legalProps,
   statement: statementProps,
   question_group: questionGroupProps,

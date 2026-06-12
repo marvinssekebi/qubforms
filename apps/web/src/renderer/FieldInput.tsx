@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Heart, Loader2, Star, ThumbsUp, UploadCloud, X } from "lucide-react";
 import type { AnswerValue, FieldDto } from "@qub/shared";
-import { CURRENCIES } from "@qub/shared";
+import { CURRENCIES, COUNTRIES } from "@qub/shared";
 import { cn } from "@/lib/cn";
 import { uploadFile } from "@/lib/upload";
 
@@ -98,6 +98,8 @@ export function FieldInput(props: FieldInputProps) {
       return <MatrixInput {...props} />;
     case "file_upload":
       return <FileInput {...props} />;
+    case "address":
+      return <AddressInput {...props} />;
     case "legal":
       return <LegalInput {...props} />;
     case "statement":
@@ -588,6 +590,30 @@ function FileInput({ field, value, onChange, disabled }: FieldInputProps) {
         />
       </label>
       {error ? <p className="mt-2 text-sm text-red-500">{error}</p> : null}
+    </div>
+  );
+}
+
+function AddressInput({ field, value, onChange, disabled }: FieldInputProps) {
+  const a = value && "address" in value ? value.address : null;
+  const defaultCountry = (field.properties.defaultCountry as string) ?? "US";
+  const cur = a ?? { line1: "", line2: "", city: "", state: "", postalCode: "", country: defaultCountry };
+  const set = (patch: Partial<typeof cur>) => onChange({ address: { ...cur, ...patch } });
+  const fieldCls = "w-full rounded-[var(--q-radius)] border-2 bg-transparent p-2.5 text-base outline-none";
+  return (
+    <div className="flex flex-col gap-2" style={inputStyle}>
+      <input className={fieldCls} style={inputStyle} placeholder="Address line 1" value={cur.line1} disabled={disabled} onChange={(e) => set({ line1: e.target.value })} />
+      <input className={fieldCls} style={inputStyle} placeholder="Address line 2 (optional)" value={cur.line2 ?? ""} disabled={disabled} onChange={(e) => set({ line2: e.target.value })} />
+      <div className="grid grid-cols-2 gap-2">
+        <input className={fieldCls} style={inputStyle} placeholder="City" value={cur.city} disabled={disabled} onChange={(e) => set({ city: e.target.value })} />
+        <input className={fieldCls} style={inputStyle} placeholder="State / Region" value={cur.state} disabled={disabled} onChange={(e) => set({ state: e.target.value })} />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <input className={fieldCls} style={inputStyle} placeholder="Postal code" value={cur.postalCode} disabled={disabled} onChange={(e) => set({ postalCode: e.target.value })} />
+        <select className={fieldCls} style={inputStyle} value={cur.country} disabled={disabled} onChange={(e) => set({ country: e.target.value })}>
+          {COUNTRIES.map((c) => (<option key={c.code} value={c.code}>{c.name}</option>))}
+        </select>
+      </div>
     </div>
   );
 }
