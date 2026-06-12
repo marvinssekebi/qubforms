@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import {
   FIELD_REGISTRY,
   answerToText,
+  buildFunnel,
   byPosition,
   csvCell,
   summarizeField,
@@ -20,6 +21,7 @@ import {
   formVariables,
   formViewEvents,
   hiddenFields as hiddenFieldsTable,
+  responseFieldViews,
   responses,
 } from "../db/schema/index";
 import { getFormForUser } from "./forms/form.service";
@@ -38,7 +40,7 @@ async function orderedFields(formId: string): Promise<FieldRow[]> {
 export async function getInsights(userId: string, formId: string): Promise<InsightsDto> {
   await getFormForUser(userId, formId);
 
-  const [eventRows, [agg], series, funnelRows, fields] = await Promise.all([
+  const [eventRows, [agg], series, answeredRows, reachedRows, fields] = await Promise.all([
     db
       .select({ kind: formViewEvents.kind, n: sql<number>`cast(count(*) as int)` })
       .from(formViewEvents)
@@ -60,6 +62,7 @@ export async function getInsights(userId: string, formId: string): Promise<Insig
       .where(and(eq(responses.formId, formId), eq(responses.status, "completed")))
       .groupBy(sql`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`)
       .orderBy(sql`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`),
+    // answered: distinct responses (partial + completed) that answered each field
     db
       .select({
         fieldRef: answersTable.fieldRef,
@@ -67,8 +70,18 @@ export async function getInsights(userId: string, formId: string): Promise<Insig
       })
       .from(answersTable)
       .innerJoin(responses, eq(responses.id, answersTable.responseId))
-      .where(and(eq(responses.formId, formId), eq(responses.status, "completed")))
+      .where(eq(responses.formId, formId))
       .groupBy(answersTable.fieldRef),
+    // reached: distinct responses that viewed each field (path-aware)
+    db
+      .select({
+        fieldRef: responseFieldViews.fieldRef,
+        n: sql<number>`cast(count(distinct ${responseFieldViews.responseId}) as int)`,
+      })
+      .from(responseFieldViews)
+      .innerJoin(responses, eq(responses.id, responseFieldViews.responseId))
+      .where(eq(responses.formId, formId))
+      .groupBy(responseFieldViews.fieldRef),
     orderedFields(formId),
   ]);
 
@@ -76,16 +89,15 @@ export async function getInsights(userId: string, formId: string): Promise<Insig
   const views = events.get("view") ?? 0;
   const starts = events.get("start") ?? 0;
   const submissions = agg?.completed ?? 0;
-  const answeredByRef = new Map(funnelRows.map((r) => [r.fieldRef, r.n]));
 
-  const funnel = fields
-    .filter((f) => FIELD_REGISTRY[f.type].collectsAnswer)
-    .map((f) => ({
-      fieldRef: f.ref,
-      title: f.title || FIELD_REGISTRY[f.type].label,
-      type: f.type,
-      answered: answeredByRef.get(f.ref) ?? 0,
-    }));
+  const answeredByRef = new Map(answeredRows.map((r) => [r.fieldRef, r.n]));
+  const reachedByRef = new Map(reachedRows.map((r) => [r.fieldRef, r.n]));
+
+  const funnel = buildFunnel(
+    fields.map((f) => ({ ref: f.ref, title: f.title, type: f.type })),
+    reachedByRef,
+    answeredByRef,
+  );
 
   return {
     views,
