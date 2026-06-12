@@ -104,6 +104,18 @@ export function validateAnswer(
       if (max != null && value.number > max) return err(`Must be at most ${max}`);
       return ok;
     }
+    case "currency": {
+      if (!("number" in value)) return err("Please enter an amount");
+      if (value.number < 0) return err("Amount can't be negative");
+      const { min, max } = properties;
+      if (min != null && value.number < min) return err(`Must be at least ${min}`);
+      if (max != null && value.number > max) return err(`Must be at most ${max}`);
+      const decimals = properties.decimals ?? 2;
+      const factor = 10 ** decimals;
+      if (Math.abs(value.number * factor - Math.round(value.number * factor)) > 1e-9)
+        return err(decimals === 0 ? "Please enter a whole amount" : `Up to ${decimals} decimal places`);
+      return ok;
+    }
     case "short_text":
     case "long_text": {
       if (!("text" in value)) return err("Please fill this in");

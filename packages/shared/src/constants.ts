@@ -51,6 +51,7 @@ export const FIELD_TYPES = [
   "email",
   "phone",
   "number",
+  "currency",
   "date",
   "time",
   "rating",

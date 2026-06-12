@@ -1,4 +1,4 @@
-import type { FieldType } from "../constants";
+import { CURRENCIES, type FieldType } from "../constants";
 import type { AnswerValue, FieldProperties } from "../domain";
 import { answerToText } from "../logic/recall";
 import type { SummaryData } from "./types";
@@ -37,6 +37,10 @@ export function summarizeField(
       return summarizeFile(values);
     case "slider":
       return summarizeStat(values);
+    case "currency": {
+      const symbol = CURRENCIES.find((c) => c.code === properties.currency)?.symbol;
+      return summarizeStat(values, symbol);
+    }
     case "statement":
     case "question_group":
       return { kind: "none" };

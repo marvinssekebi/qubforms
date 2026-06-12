@@ -1,5 +1,5 @@
 import type { FieldDto, FieldProperties, UpdateFieldInput } from "@qub/shared";
-import { FIELD_REGISTRY } from "@qub/shared";
+import { CURRENCIES, FIELD_REGISTRY } from "@qub/shared";
 import { Input } from "@/components/ui/input";
 import { Toggle, SettingRow } from "@/components/ui/toggle";
 import { ChoicesEditor } from "./ChoicesEditor";
@@ -164,6 +164,25 @@ function TypeSpecific({
     case "number":
       return (
         <div className="space-y-3">
+          <NumberField label="Minimum" value={p.min ?? null} onChange={(v) => setProp({ min: v })} />
+          <NumberField label="Maximum" value={p.max ?? null} onChange={(v) => setProp({ max: v })} />
+        </div>
+      );
+    case "currency":
+      return (
+        <div className="space-y-3">
+          <SelectField
+            label="Currency"
+            value={(p.currency as string) ?? "USD"}
+            options={CURRENCIES.map((c) => ({ value: c.code, label: `${c.code} (${c.symbol})` }))}
+            onChange={(v) => setProp({ currency: v })}
+          />
+          <SelectField
+            label="Decimals"
+            value={String(p.decimals ?? 2)}
+            options={[{ value: "2", label: "2 (1.00)" }, { value: "0", label: "0 (whole)" }]}
+            onChange={(v) => setProp({ decimals: Number(v) as 0 | 2 })}
+          />
           <NumberField label="Minimum" value={p.min ?? null} onChange={(v) => setProp({ min: v })} />
           <NumberField label="Maximum" value={p.max ?? null} onChange={(v) => setProp({ max: v })} />
         </div>

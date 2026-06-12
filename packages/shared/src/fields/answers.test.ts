@@ -20,3 +20,11 @@ describe("time validation", () => {
   it("rejects 24:00", () => expect(validateAnswer("time", {}, true, { time: "24:00" }).ok).toBe(false));
   it("rejects nonsense", () => expect(validateAnswer("time", {}, true, { time: "9am" }).ok).toBe(false));
 });
+
+describe("currency validation", () => {
+  const props = { currency: "USD", decimals: 2 as const, min: 0, max: 1000 };
+  it("accepts a 2-decimal amount", () => expect(validateAnswer("currency", props, true, { number: 12.5 }).ok).toBe(true));
+  it("rejects too many decimals", () => expect(validateAnswer("currency", { ...props, decimals: 0 as const }, true, { number: 12.5 }).ok).toBe(false));
+  it("rejects above max", () => expect(validateAnswer("currency", props, true, { number: 5000 }).ok).toBe(false));
+  it("rejects negative", () => expect(validateAnswer("currency", props, true, { number: -1 }).ok).toBe(false));
+});

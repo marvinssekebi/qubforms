@@ -113,6 +113,14 @@ export const FIELD_REGISTRY: Record<FieldType, FieldTypeMeta> = {
     description: "Collect a number.",
     collectsAnswer: true,
   },
+  currency: {
+    type: "currency",
+    label: "Currency",
+    icon: "DollarSign",
+    group: "number_date",
+    description: "Collect a monetary amount.",
+    collectsAnswer: true,
+  },
   date: {
     type: "date",
     label: "Date",

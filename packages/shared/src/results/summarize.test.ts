@@ -7,3 +7,10 @@ describe("slider summary", () => {
     expect(r).toMatchObject({ kind: "stat", average: 20, min: 10, max: 30, sum: 40, count: 2 });
   });
 });
+
+describe("currency summary", () => {
+  it("produces stat with symbol", () => {
+    const r = summarizeField("currency", { currency: "EUR" }, [{ number: 10 }, { number: 20 }]);
+    expect(r).toMatchObject({ kind: "stat", average: 15, sum: 30, count: 2, symbol: "€" });
+  });
+});

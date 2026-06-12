@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Heart, Loader2, Star, ThumbsUp, UploadCloud, X } from "lucide-react";
 import type { AnswerValue, FieldDto } from "@qub/shared";
+import { CURRENCIES } from "@qub/shared";
 import { cn } from "@/lib/cn";
 import { uploadFile } from "@/lib/upload";
 
@@ -78,6 +79,8 @@ export function FieldInput(props: FieldInputProps) {
       return <LongTextInput {...props} />;
     case "number":
       return <NumberInput {...props} />;
+    case "currency":
+      return <CurrencyInput {...props} />;
     case "date":
       return <DateInput {...props} />;
     case "time":
@@ -275,6 +278,30 @@ function NumberInput({ field, value, onChange, disabled, autoFocus }: FieldInput
       className={inputClass}
       style={inputStyle}
     />
+  );
+}
+
+function CurrencyInput({ field, value, onChange, disabled, autoFocus }: FieldInputProps) {
+  const symbol = CURRENCIES.find((c) => c.code === field.properties.currency)?.symbol ?? "$";
+  const decimals = field.properties.decimals ?? 2;
+  const v = value && "number" in value ? String(value.number) : "";
+  return (
+    <div className="flex items-baseline gap-2 text-2xl" style={{ color: "var(--q-question)" }}>
+      <span style={{ color: "var(--q-answer)" }}>{symbol}</span>
+      <input
+        type="number"
+        inputMode="decimal"
+        autoFocus={autoFocus}
+        disabled={disabled}
+        value={v}
+        min={0}
+        step={decimals === 0 ? 1 : 0.01}
+        placeholder="0"
+        onChange={(e) => onChange(e.target.value === "" ? null : { number: Number(e.target.value) })}
+        className={inputClass}
+        style={inputStyle}
+      />
+    </div>
   );
 }
 

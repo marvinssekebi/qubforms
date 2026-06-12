@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FIELD_TYPES, RATING_ICONS, type FieldType } from "../constants";
+import { CURRENCY_CODES, FIELD_TYPES, RATING_ICONS, type FieldType } from "../constants";
 
 /**
  * Per-type field `properties` schemas (spec §5.1). Each field type owns a Zod
@@ -59,6 +59,13 @@ export const phoneProps = z.object({
 });
 
 export const numberProps = z.object({
+  min: z.number().nullable().default(null),
+  max: z.number().nullable().default(null),
+});
+
+export const currencyProps = z.object({
+  currency: z.enum(CURRENCY_CODES).default("USD"),
+  decimals: z.union([z.literal(0), z.literal(2)]).default(2),
   min: z.number().nullable().default(null),
   max: z.number().nullable().default(null),
 });
@@ -134,6 +141,7 @@ export const FIELD_PROPERTY_SCHEMAS = {
   email: emailProps,
   phone: phoneProps,
   number: numberProps,
+  currency: currencyProps,
   date: dateProps,
   time: timeProps,
   rating: ratingProps,
