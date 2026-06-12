@@ -80,6 +80,8 @@ export function FieldInput(props: FieldInputProps) {
       return <NumberInput {...props} />;
     case "date":
       return <DateInput {...props} />;
+    case "time":
+      return <TimeInput {...props} />;
     case "rating":
       return <RatingInput {...props} />;
     case "opinion_scale":
@@ -285,6 +287,21 @@ function DateInput({ value, onChange, disabled, autoFocus }: FieldInputProps) {
       disabled={disabled}
       value={v}
       onChange={(e) => onChange(e.target.value ? { date: e.target.value } : null)}
+      className="rounded-[var(--q-radius)] border-2 bg-transparent p-3 text-lg outline-none"
+      style={inputStyle}
+    />
+  );
+}
+
+function TimeInput({ value, onChange, disabled, autoFocus }: FieldInputProps) {
+  const v = value && "time" in value ? value.time : "";
+  return (
+    <input
+      type="time"
+      autoFocus={autoFocus}
+      disabled={disabled}
+      value={v}
+      onChange={(e) => onChange(e.target.value ? { time: e.target.value } : null)}
       className="rounded-[var(--q-radius)] border-2 bg-transparent p-3 text-lg outline-none"
       style={inputStyle}
     />

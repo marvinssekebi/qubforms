@@ -13,3 +13,10 @@ describe("slider validation", () => {
     expect(validateAnswer("slider", props, true, { number: 23 }).ok).toBe(false);
   });
 });
+
+describe("time validation", () => {
+  it("accepts HH:mm", () => expect(validateAnswer("time", {}, true, { time: "09:05" }).ok).toBe(true));
+  it("accepts 23:59", () => expect(validateAnswer("time", {}, true, { time: "23:59" }).ok).toBe(true));
+  it("rejects 24:00", () => expect(validateAnswer("time", {}, true, { time: "24:00" }).ok).toBe(false));
+  it("rejects nonsense", () => expect(validateAnswer("time", {}, true, { time: "9am" }).ok).toBe(false));
+});

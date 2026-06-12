@@ -88,6 +88,8 @@ export const sliderProps = z.object({
     .default({ left: "", right: "" }),
 });
 
+export const timeProps = z.object({ use24Hour: z.boolean().default(true) });
+
 export const npsProps = z.object({});
 
 export const rankingProps = z.object({
@@ -133,6 +135,7 @@ export const FIELD_PROPERTY_SCHEMAS = {
   phone: phoneProps,
   number: numberProps,
   date: dateProps,
+  time: timeProps,
   rating: ratingProps,
   opinion_scale: opinionScaleProps,
   slider: sliderProps,

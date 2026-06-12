@@ -35,6 +35,7 @@ export const answerValueSchema = z.union([
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_RE = /^https?:\/\/[^\s.]+\.\S+$/i;
 const PHONE_RE = /^\+?[0-9\s\-().]{6,20}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export interface ValidationOk {
   ok: true;
@@ -157,6 +158,9 @@ export function validateAnswer(
     case "date":
       if (!("date" in value) || Number.isNaN(Date.parse(value.date)))
         return err("Please enter a valid date");
+      return ok;
+    case "time":
+      if (!("time" in value) || !TIME_RE.test(value.time)) return err("Please enter a valid time");
       return ok;
     case "file_upload":
       if (!("fileUrl" in value)) return err("Please upload a file");

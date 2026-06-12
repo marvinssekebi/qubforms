@@ -238,6 +238,12 @@ function TypeSpecific({
           </div>
         </div>
       );
+    case "time":
+      return (
+        <SettingRow label="24-hour clock">
+          <Toggle checked={p.use24Hour ?? true} onChange={(v) => setProp({ use24Hour: v })} />
+        </SettingRow>
+      );
     case "phone":
       return (
         <Input

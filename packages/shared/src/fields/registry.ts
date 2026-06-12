@@ -121,6 +121,14 @@ export const FIELD_REGISTRY: Record<FieldType, FieldTypeMeta> = {
     description: "Collect a date.",
     collectsAnswer: true,
   },
+  time: {
+    type: "time",
+    label: "Time",
+    icon: "Clock",
+    group: "number_date",
+    description: "Collect a time of day.",
+    collectsAnswer: true,
+  },
   rating: {
     type: "rating",
     label: "Rating",

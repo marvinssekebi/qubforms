@@ -52,6 +52,7 @@ export const FIELD_TYPES = [
   "phone",
   "number",
   "date",
+  "time",
   "rating",
   "opinion_scale",
   "slider",
