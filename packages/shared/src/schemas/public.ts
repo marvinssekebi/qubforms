@@ -39,3 +39,8 @@ export const eventSchema = z.object({
   deviceType: z.enum(["desktop", "mobile", "tablet"]).optional(),
 });
 export type EventInput = z.infer<typeof eventSchema>;
+
+export const fieldViewsSchema = z.object({
+  fieldRefs: z.array(z.string().min(1).max(120)).min(1).max(200),
+});
+export type FieldViewsInput = z.infer<typeof fieldViewsSchema>;
