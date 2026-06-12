@@ -43,6 +43,13 @@
       "when": 1781235707392,
       "tag": "0005_burly_sally_floyd",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1781235904825,
+      "tag": "0006_sudden_tomorrow_man",
+      "breakpoints": true
     }
   ]
 }

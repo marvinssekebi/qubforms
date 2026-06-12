@@ -34,6 +34,7 @@ export function summarizeField(
     case "matrix":
       return summarizeMatrix(properties, values);
     case "file_upload":
+    case "signature":
       return summarizeFile(values);
     case "slider":
       return summarizeStat(values);

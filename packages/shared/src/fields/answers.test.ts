@@ -35,3 +35,8 @@ describe("address validation", () => {
   it("rejects a missing city", () => expect(validateAnswer("address", {}, true, { address: { ...full, city: "" } }).ok).toBe(false));
   it("rejects an unknown country", () => expect(validateAnswer("address", {}, true, { address: { ...full, country: "ZZ" } }).ok).toBe(false));
 });
+
+describe("signature validation", () => {
+  it("accepts an upload ref", () => expect(validateAnswer("signature", {}, true, { fileUrl: "/u/x.png", fileName: "sig.png", sizeBytes: 100 }).ok).toBe(true));
+  it("rejects when empty+required", () => expect(validateAnswer("signature", {}, true, null).ok).toBe(false));
+});

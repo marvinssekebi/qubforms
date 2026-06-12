@@ -64,6 +64,7 @@ export const FIELD_TYPES = [
   "website",
   "address",
   "legal",
+  "signature",
   "statement",
   "question_group",
 ] as const;

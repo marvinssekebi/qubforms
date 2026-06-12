@@ -178,6 +178,9 @@ export function validateAnswer(
     case "file_upload":
       if (!("fileUrl" in value)) return err("Please upload a file");
       return ok;
+    case "signature":
+      if (!("fileUrl" in value)) return err("Please add your signature");
+      return ok;
     case "address": {
       if (!("address" in value)) return err("Please fill in the address");
       const a = value.address;

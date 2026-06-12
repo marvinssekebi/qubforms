@@ -124,6 +124,8 @@ export const legalProps = z.object({
   declineLabel: z.string().max(60).default("I don't accept"),
 });
 
+export const signatureProps = z.object({});
+
 export const statementProps = z.object({
   buttonText: z.string().max(60).default("Continue"),
   showQuotationMark: z.boolean().default(true),
@@ -157,6 +159,7 @@ export const FIELD_PROPERTY_SCHEMAS = {
   website: websiteProps,
   address: addressProps,
   legal: legalProps,
+  signature: signatureProps,
   statement: statementProps,
   question_group: questionGroupProps,
 } satisfies Record<FieldType, z.ZodTypeAny>;

@@ -102,6 +102,8 @@ export function FieldInput(props: FieldInputProps) {
       return <AddressInput {...props} />;
     case "legal":
       return <LegalInput {...props} />;
+    case "signature":
+      return <SignatureInput {...props} />;
     case "statement":
     case "question_group":
       return null;
@@ -613,6 +615,78 @@ function AddressInput({ field, value, onChange, disabled }: FieldInputProps) {
         <select className={fieldCls} style={inputStyle} value={cur.country} disabled={disabled} onChange={(e) => set({ country: e.target.value })}>
           {COUNTRIES.map((c) => (<option key={c.code} value={c.code}>{c.name}</option>))}
         </select>
+      </div>
+    </div>
+  );
+}
+
+function SignatureInput({ value, onChange, disabled }: FieldInputProps) {
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const drawing = React.useRef(false);
+  const dirty = React.useRef(false);
+  const [uploading, setUploading] = React.useState(false);
+  const current = value && "fileUrl" in value ? value : null;
+
+  function pos(e: React.PointerEvent<HTMLCanvasElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function start(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (disabled) return;
+    drawing.current = true;
+    const ctx = canvasRef.current!.getContext("2d")!;
+    const { x, y } = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  }
+  function move(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawing.current) return;
+    const ctx = canvasRef.current!.getContext("2d")!;
+    const { x, y } = pos(e);
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#111";
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    dirty.current = true;
+  }
+  async function end() {
+    if (!drawing.current) return;
+    drawing.current = false;
+    if (!dirty.current) return;
+    const blob: Blob | null = await new Promise((res) => canvasRef.current!.toBlob(res, "image/png"));
+    if (!blob) return;
+    setUploading(true);
+    try {
+      const file = new File([blob], "signature.png", { type: "image/png" });
+      const result = await uploadFile(file);
+      onChange({ fileUrl: result.url, fileName: result.fileName, sizeBytes: result.sizeBytes });
+    } finally {
+      setUploading(false);
+    }
+  }
+  function clear() {
+    const c = canvasRef.current!;
+    c.getContext("2d")!.clearRect(0, 0, c.width, c.height);
+    dirty.current = false;
+    onChange(null);
+  }
+  return (
+    <div className="w-full">
+      <canvas
+        ref={canvasRef}
+        width={480}
+        height={180}
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerLeave={end}
+        className="w-full touch-none rounded-[var(--q-radius)] border-2 bg-white"
+        style={{ borderColor: "var(--q-answer)" }}
+      />
+      <div className="mt-2 flex items-center gap-3 text-sm">
+        <button type="button" onClick={clear} disabled={disabled} style={{ color: "var(--q-answer)" }}>Clear</button>
+        {uploading ? <span className="opacity-70">Saving…</span> : current ? <span className="opacity-70">Saved ✓</span> : null}
       </div>
     </div>
   );

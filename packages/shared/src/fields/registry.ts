@@ -209,6 +209,14 @@ export const FIELD_REGISTRY: Record<FieldType, FieldTypeMeta> = {
     description: "Accept / don't accept terms.",
     collectsAnswer: true,
   },
+  signature: {
+    type: "signature",
+    label: "Signature",
+    icon: "PenLine",
+    group: "legal",
+    description: "Capture a drawn signature.",
+    collectsAnswer: true,
+  },
   statement: {
     type: "statement",
     label: "Statement",
