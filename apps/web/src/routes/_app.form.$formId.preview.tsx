@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Monitor, Smartphone, X } from "lucide-react";
 import type { FormDetailDto, PublicFormDto } from "@qub/shared";
 import { useForm } from "@/features/forms/hooks";
+import { FormBreadcrumbs } from "@/features/forms/FormBreadcrumbs";
 import { FormFlow } from "@/renderer/FormFlow";
 import { FullPageSpinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
@@ -39,7 +40,10 @@ function PreviewPage() {
   return (
     <div className="flex h-dvh flex-col bg-stone-100">
       <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2">
-        <span className="text-sm font-medium text-muted">Preview · {form.title}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <FormBreadcrumbs workspaceId={form.workspaceId} />
+          <span className="truncate text-sm font-medium text-muted">Preview · {form.title}</span>
+        </div>
         <div className="flex items-center gap-1">
           <DeviceBtn active={device === "desktop"} onClick={() => setDevice("desktop")}>
             <Monitor className="h-4 w-4" />

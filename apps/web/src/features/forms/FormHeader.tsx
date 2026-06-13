@@ -1,34 +1,29 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
-import type { FormStatus } from "@qub/shared";
-import { Logo } from "@/components/brand/Logo";
+import type { FormDetailDto } from "@qub/shared";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/forms/StatusBadge";
+import { EditableFormTitle, FormBreadcrumbs } from "./FormBreadcrumbs";
 
 type Tab = "create" | "connect" | "share" | "results";
 
 /** Shared top bar for the form workspace tabs (spec §4.7), used by Connect /
- * Share / Results so navigation between them is consistent. */
-export function FormHeader({
-  formId,
-  title,
-  status,
-  active,
-}: {
-  formId: string;
-  title: string;
-  status: FormStatus;
-  active: Tab;
-}) {
+ * Share / Results so navigation between them is consistent. Renders breadcrumbs
+ * back to the workspace and an inline-editable title. */
+export function FormHeader({ form, active }: { form: FormDetailDto; active: Tab }) {
+  const formId = form.id;
   return (
     <header className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2 sm:gap-3 sm:px-4">
-      <Link to="/form/$formId/create" params={{ formId }} aria-label="Back to builder">
-        <Logo className="h-7 w-7" />
-      </Link>
-      <span className="min-w-0 max-w-[180px] flex-1 truncate text-sm font-semibold text-ink sm:max-w-[220px]">{title}</span>
+      <FormBreadcrumbs workspaceId={form.workspaceId} />
+      <EditableFormTitle
+        formId={formId}
+        workspaceId={form.workspaceId}
+        title={form.title}
+        className="max-w-[180px] flex-1 sm:max-w-[220px]"
+      />
       <div className="hidden sm:block">
-        <StatusBadge status={status} />
+        <StatusBadge status={form.status} />
       </div>
 
       <nav className="order-3 flex w-full overflow-x-auto rounded-lg border border-line p-0.5 text-sm [scrollbar-width:none] sm:order-none sm:mx-auto sm:w-auto [&::-webkit-scrollbar]:hidden">

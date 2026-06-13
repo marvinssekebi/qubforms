@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, PenLine } from "lucide-react";
 import { useForm } from "@/features/forms/hooks";
-import { Logo } from "@/components/brand/Logo";
+import { EditableFormTitle, FormBreadcrumbs } from "@/features/forms/FormBreadcrumbs";
 import { buttonVariants } from "@/components/ui/button";
 import { FullPageSpinner } from "@/components/ui/spinner";
 import { StatusBadge } from "@/components/forms/StatusBadge";
@@ -37,10 +37,13 @@ function ResultsPage() {
   return (
     <div className="flex h-dvh flex-col bg-canvas">
       <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
-        <Link to="/form/$formId/create" params={{ formId }} aria-label="Back to builder">
-          <Logo className="h-7 w-7" />
-        </Link>
-        <span className="truncate text-sm font-semibold text-ink">{form.title}</span>
+        <FormBreadcrumbs workspaceId={form.workspaceId} />
+        <EditableFormTitle
+          formId={formId}
+          workspaceId={form.workspaceId}
+          title={form.title}
+          className="max-w-[200px]"
+        />
         <StatusBadge status={form.status} />
 
         <nav className="mx-auto flex rounded-lg border border-line p-0.5 text-sm">

@@ -19,6 +19,7 @@
     "db:down": "docker compose down"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "eslint": "^9.17.0"
   }
 }

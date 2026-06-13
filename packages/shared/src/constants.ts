@@ -37,6 +37,7 @@ export const UPLOAD_KINDS = [
   "theme_background",
   "answer_file",
   "avatar",
+  "form_logo",
 ] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
@@ -114,7 +115,7 @@ export type RatingIcon = (typeof RATING_ICONS)[number];
 
 /** Auth/token lifetimes — used by both the API and the client for UX timing. */
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
-export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
+export const REFRESH_TOKEN_TTL_SECONDS = 90 * 24 * 60 * 60; // 90 days
 export const REFRESH_COOKIE_NAME = "qub_rt";
 
 /** Branding: the wordmark shown on the "Powered by" badge of public forms. */

@@ -38,13 +38,16 @@ function DashboardPage() {
   const [view, setView] = React.useState<"grid" | "list">("grid");
   const [toDelete, setToDelete] = React.useState<FormSummaryDto | null>(null);
 
-  if (!session) return null;
-  const workspace = session.workspaces.find((w) => w.slug === wsSlug);
+  // All hooks must run unconditionally and in a stable order, so derive the
+  // workspace from an optional session and call hooks before any early return.
+  const workspace = session?.workspaces.find((w) => w.slug === wsSlug);
 
   const createForm = useCreateForm(workspace?.id ?? "");
   const duplicateForm = useDuplicateForm(workspace?.id ?? "");
   const deleteForm = useDeleteForm(workspace?.id ?? "");
   const { data: forms, isLoading } = useForms(workspace?.id ?? "");
+
+  if (!session) return null;
 
   if (!workspace) {
     const fallback = session.workspaces[0];

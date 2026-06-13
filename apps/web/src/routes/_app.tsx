@@ -16,7 +16,14 @@ function AppLayout() {
 
   if (isLoading) return <FullPageSpinner />;
   if (!session) {
-    return <Navigate to="/login" search={{ redirect: location.href }} />;
+    // Capture where the user *wanted* to go, but never a path that already
+    // points at an auth route. Without this, a transient re-render during the
+    // navigation to /login re-reads location.href (now "/login?redirect=…")
+    // and re-wraps the existing param, looping into
+    // /login?redirect=/login?redirect=… ad infinitum.
+    const wanted = location.href;
+    const redirect = wanted.startsWith("/login") ? undefined : wanted;
+    return <Navigate to="/login" search={redirect ? { redirect } : {}} />;
   }
   return <Outlet />;
 }

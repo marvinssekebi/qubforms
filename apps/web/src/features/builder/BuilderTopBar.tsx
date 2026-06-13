@@ -2,14 +2,13 @@ import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { BarChart3, Check, Eye, Link2, Loader2, Palette, Send, Settings } from "lucide-react";
 import type { FormDetailDto } from "@qub/shared";
-import { Logo } from "@/components/brand/Logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/forms/StatusBadge";
+import { FormBreadcrumbs } from "@/features/forms/FormBreadcrumbs";
 import type { SaveState } from "./useAutosave";
 
 export function BuilderTopBar({
   form,
-  workspaceSlug,
   saveState,
   onTitleChange,
   onOpenDesign,
@@ -18,7 +17,6 @@ export function BuilderTopBar({
   isPublishing,
 }: {
   form: FormDetailDto;
-  workspaceSlug: string | undefined;
   saveState: SaveState;
   onTitleChange: (title: string) => void;
   onOpenDesign: () => void;
@@ -32,13 +30,7 @@ export function BuilderTopBar({
   return (
     <header className="border-b border-line bg-surface">
       <div className="flex min-w-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
-        {workspaceSlug ? (
-          <Link to="/workspaces/$wsSlug" params={{ wsSlug: workspaceSlug }} aria-label="Back to dashboard">
-            <Logo className="h-7 w-7" />
-          </Link>
-        ) : (
-          <Logo className="h-7 w-7" />
-        )}
+        <FormBreadcrumbs workspaceId={form.workspaceId} />
 
         <input
           value={title}

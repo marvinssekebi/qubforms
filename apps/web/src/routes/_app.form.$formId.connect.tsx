@@ -37,7 +37,7 @@ function ConnectPage() {
 
   return (
     <div className="flex h-dvh flex-col bg-canvas">
-      <FormHeader formId={formId} title={form.title} status={form.status} active="connect" />
+      <FormHeader form={form} active="connect" />
       <main className="flex-1 overflow-y-auto p-6">
         <div className="mx-auto max-w-3xl space-y-6">
           <WebhooksSection formId={formId} />

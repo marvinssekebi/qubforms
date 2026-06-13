@@ -4,14 +4,27 @@ import { createTransport, type EmailMessage } from "./transport";
 
 const transport = createTransport();
 
-/** Minimal branded HTML wrapper for transactional emails. */
-export function layout(title: string, bodyHtml: string, cta?: { label: string; url: string }) {
+/**
+ * Minimal branded HTML wrapper for transactional emails. When `logoUrl` is
+ * given (a form's own logo), it replaces the Qub-Forms wordmark in the header
+ * so submission emails carry the creator's branding; the footer attribution
+ * stays. `logoUrl` is escaped because it lands in an HTML `src` attribute.
+ */
+export function layout(
+  title: string,
+  bodyHtml: string,
+  cta?: { label: string; url: string },
+  logoUrl?: string | null,
+) {
   const button = cta
     ? `<a href="${cta.url}" style="display:inline-block;background:#0b0b0c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;margin:8px 0">${cta.label}</a>`
     : "";
+  const header = logoUrl
+    ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(BRAND_NAME)}" style="max-height:48px;max-width:200px;object-fit:contain;display:block">`
+    : `<div style="font-size:20px;font-weight:800;letter-spacing:-0.02em">${BRAND_NAME}</div>`;
   return `<!doctype html><html><body style="margin:0;background:#f5f5f4;font-family:Inter,Arial,sans-serif;color:#1c1c1e">
   <div style="max-width:520px;margin:0 auto;padding:32px">
-    <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em">${BRAND_NAME}</div>
+    ${header}
     <div style="background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:28px;margin-top:16px">
       <h1 style="font-size:20px;margin:0 0 12px">${title}</h1>
       ${bodyHtml}
@@ -59,6 +72,7 @@ export async function sendSelfNotificationEmail(
   formTitle: string,
   summary: { label: string; value: string }[],
   resultsUrl: string,
+  logoUrl?: string | null,
 ) {
   const rows = summary
     .map(
@@ -75,6 +89,7 @@ export async function sendSelfNotificationEmail(
       `New response to "${escapeHtml(formTitle)}"`,
       `<table style="border-collapse:collapse;font-size:14px;margin-bottom:12px">${rows}</table>`,
       { label: "View in results", url: resultsUrl },
+      logoUrl,
     ),
   });
 }
@@ -84,6 +99,7 @@ export async function sendRespondentNotificationEmail(
   to: string,
   subject: string,
   body: string,
+  logoUrl?: string | null,
 ) {
   const html = body
     .split(/\n{2,}/)
@@ -93,7 +109,7 @@ export async function sendRespondentNotificationEmail(
     to,
     subject: subject || "Thanks for your response",
     text: body,
-    html: layout(subject || "Thanks for your response", html),
+    html: layout(subject || "Thanks for your response", html, undefined, logoUrl),
   });
 }
 

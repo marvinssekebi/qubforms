@@ -302,6 +302,17 @@ export function FormFlow({
         />
       ) : null}
 
+      {/* Creator's logo: top-center, present on welcome/question/ending alike. */}
+      {form.settings.brandLogoUrl ? (
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-4">
+          <img
+            src={form.settings.brandLogoUrl}
+            alt={`${form.title} logo`}
+            className="max-h-9 max-w-[180px] object-contain sm:max-h-11"
+          />
+        </div>
+      ) : null}
+
       <AnimatePresence mode="wait" custom={direction}>
         <motion.div
           key={animKey}

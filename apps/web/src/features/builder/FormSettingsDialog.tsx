@@ -1,9 +1,12 @@
 import * as React from "react";
+import { Upload, X } from "lucide-react";
+import { toast } from "sonner";
 import type { FormDetailDto, FormSettings } from "@qub/shared";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { Toggle, SettingRow } from "@/components/ui/toggle";
 import { Logo } from "@/components/brand/Logo";
+import { uploadFile } from "@/lib/upload";
 
 export function FormSettingsDialog({
   open,
@@ -18,6 +21,22 @@ export function FormSettingsDialog({
 }) {
   const s = form.settings;
   const set = (patch: Partial<FormSettings>) => onSave({ settings: patch });
+
+  const [uploadingLogo, setUploadingLogo] = React.useState(false);
+  async function onUploadLogo(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-selecting the same file
+    if (!file) return;
+    setUploadingLogo(true);
+    try {
+      const result = await uploadFile(file, { kind: "form_logo", authed: true });
+      set({ brandLogoUrl: result.url });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  }
 
   return (
     <Modal open={open} onClose={onClose} title="Form settings">
@@ -44,6 +63,37 @@ export function FormSettingsDialog({
         </Section>
 
         <Section title="Branding">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-canvas/50 p-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-ink">Your logo</p>
+              <p className="text-xs text-muted">Shown at the top of your published form.</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {s.brandLogoUrl ? (
+                <img
+                  src={s.brandLogoUrl}
+                  alt="Form logo"
+                  className="h-8 max-w-[96px] rounded border border-line object-contain"
+                />
+              ) : null}
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-canvas">
+                <Upload className="h-4 w-4" />
+                {uploadingLogo ? "Uploading…" : s.brandLogoUrl ? "Replace" : "Upload"}
+                <input type="file" accept="image/*" onChange={onUploadLogo} className="hidden" />
+              </label>
+              {s.brandLogoUrl ? (
+                <button
+                  type="button"
+                  onClick={() => set({ brandLogoUrl: null })}
+                  aria-label="Remove logo"
+                  className="inline-flex items-center gap-1 text-sm text-muted hover:text-red-600"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+
           <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-canvas/50 p-3">
             <div className="flex items-center gap-2">
               <Logo className="h-6 w-6" />

@@ -32,6 +32,7 @@ export async function sendSubmissionNotifications(
   fields: NotifyField[],
 ): Promise<void> {
   const settings = form.settings;
+  const logoUrl = settings.brandLogoUrl ?? undefined;
 
   if (settings.notifySelfEmails.length > 0) {
     const summary = fields
@@ -39,7 +40,7 @@ export async function sendSubmissionNotifications(
       .map((f) => ({ label: f.title || f.type, value: answerToText(sub.answers[f.ref]) }));
     const resultsUrl = `${env.WEB_ORIGIN}/form/${form.id}/results?view=responses`;
     for (const email of settings.notifySelfEmails) {
-      await sendSelfNotificationEmail(email, form.title, summary, resultsUrl).catch((err) =>
+      await sendSelfNotificationEmail(email, form.title, summary, resultsUrl, logoUrl).catch((err) =>
         logger.error({ err, email }, "self notification failed"),
       );
     }
@@ -54,7 +55,7 @@ export async function sendSubmissionNotifications(
       const recall = buildRecallValues(answersMap, sub.variableValues);
       const subject = resolveRecall(rn.subject, recall);
       const body = resolveRecall(rn.body, recall);
-      await sendRespondentNotificationEmail(to, subject, body).catch((err) =>
+      await sendRespondentNotificationEmail(to, subject, body, logoUrl).catch((err) =>
         logger.error({ err, to }, "respondent notification failed"),
       );
     }

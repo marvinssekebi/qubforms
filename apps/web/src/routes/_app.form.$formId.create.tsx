@@ -2,7 +2,6 @@ import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Copy, Trash2 } from "lucide-react";
 import type { FieldType } from "@qub/shared";
-import { useAuth } from "@/auth/AuthProvider";
 import { FullPageSpinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,7 +42,6 @@ export const Route = createFileRoute("/_app/form/$formId/create")({
 
 function BuilderPage() {
   const { formId } = Route.useParams();
-  const { session } = useAuth();
   const { data: form, isLoading, isError } = useForm(formId);
 
   const [selection, setSelection] = React.useState<Selection>({ kind: "welcome" });
@@ -53,7 +51,6 @@ function BuilderPage() {
   const [varsOpen, setVarsOpen] = React.useState(false);
   const [panelTab, setPanelTab] = React.useState<"question" | "logic">("question");
 
-  const workspaceSlug = session?.workspaces.find((w) => w.id === form?.workspaceId)?.slug;
   const workspaceId = form?.workspaceId;
 
   const autosave = useFieldAutosave(formId);
@@ -120,7 +117,6 @@ function BuilderPage() {
     <div className="flex h-dvh flex-col">
       <BuilderTopBar
         form={form}
-        workspaceSlug={workspaceSlug}
         saveState={autosave.state}
         onTitleChange={(title) => updateForm.mutate({ title })}
         onOpenDesign={() => setDesignOpen(true)}

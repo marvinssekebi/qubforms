@@ -14,6 +14,34 @@ import { landingForSession } from "@/lib/nav";
 
 const searchSchema = z.object({ redirect: z.string().optional() });
 
+/**
+ * Decide whether a `redirect` query value is safe to navigate to after login.
+ *
+ * This runs on attacker-influenceable input (anyone can craft a login link with
+ * `?redirect=…`), so it must REJECT:
+ *   - external / protocol-relative targets that would let a phishing link bounce
+ *     a freshly-authenticated user off-site (e.g. "https://evil.com", "//evil.com")
+ *   - auth routes themselves ("/login", "/signup", …), which would re-loop the user
+ * and ACCEPT only internal, in-app paths.
+ *
+ */
+const AUTH_ROUTES = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"];
+
+function isSafeRedirect(redirect: string): boolean {
+  // Single internal absolute path only: exactly one leading "/", ruling out
+  // protocol-relative ("//evil.com") and absolute ("https://…") targets.
+  if (!redirect.startsWith("/") || redirect.startsWith("//")) return false;
+  // Backslashes and control chars (tab/newline) can be normalised by browsers
+  // into a "//host" escape, so reject them outright. The control range is the
+  // point of the check, so no-control-regex is suppressed deliberately.
+  // eslint-disable-next-line no-control-regex
+  if (/[\x00-\x1f\x5c]/.test(redirect)) return false;
+  // Compare on the path alone, then refuse auth routes and their subpaths so a
+  // just-authenticated user is never looped back to login/signup/etc.
+  const path = redirect.split(/[?#]/, 1)[0]!;
+  return !AUTH_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
+}
+
 export const Route = createFileRoute("/login")({
   validateSearch: searchSchema,
   component: LoginPage,
@@ -33,7 +61,9 @@ function LoginPage() {
   async function onSubmit(values: LoginInput) {
     try {
       const session = await login(values);
-      navigate({ to: redirect ?? landingForSession(session) });
+      const target =
+        redirect && isSafeRedirect(redirect) ? redirect : landingForSession(session);
+      navigate({ to: target });
     } catch (err) {
       if (err instanceof ApiError && err.code === "unauthorized") {
         setError("password", { message: err.message });

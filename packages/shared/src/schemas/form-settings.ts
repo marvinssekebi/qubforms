@@ -21,6 +21,8 @@ export const formSettingsSchema = z.object({
   showProgressBar: z.boolean().default(true),
   progressStyle: z.enum(PROGRESS_STYLES).default("proportion"),
   showQubFormsBranding: z.boolean().default(true),
+  /** Creator's own logo, shown top-center on the published form. */
+  brandLogoUrl: z.string().url().nullable().default(null),
   navigationArrows: z.boolean().default(true),
   allowMultipleSubmissionsPerDevice: z.boolean().default(false),
   language: z.string().min(2).max(10).default("en"),
