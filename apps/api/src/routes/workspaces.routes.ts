@@ -29,6 +29,9 @@ workspacesRouter.post(
   validate({ body: createFormSchema }),
   asyncHandler(forms.createForm),
 );
+workspacesRouter.get("/:workspaceId/trash", asyncHandler(ws.listTrash));
+workspacesRouter.delete("/:workspaceId/trash", requireRole("admin"), asyncHandler(ws.emptyTrash));
+
 workspacesRouter.get("/:workspaceId/themes", asyncHandler(forms.listThemes));
 workspacesRouter.post(
   "/:workspaceId/themes",

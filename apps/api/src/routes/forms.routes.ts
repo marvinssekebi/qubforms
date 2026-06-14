@@ -47,6 +47,12 @@ formsRouter.patch(
   asyncHandler(forms.updateForm),
 );
 formsRouter.delete("/:formId", validate({ params: formParams }), asyncHandler(forms.deleteForm));
+formsRouter.post("/:formId/restore", validate({ params: formParams }), asyncHandler(forms.restoreForm));
+formsRouter.delete(
+  "/:formId/permanent",
+  validate({ params: formParams }),
+  asyncHandler(forms.purgeForm),
+);
 formsRouter.post("/:formId/duplicate", validate({ params: formParams }), asyncHandler(forms.duplicateForm));
 formsRouter.post("/:formId/publish", validate({ params: formParams }), asyncHandler(forms.publishForm));
 formsRouter.post("/:formId/close", validate({ params: formParams }), asyncHandler(forms.closeForm));

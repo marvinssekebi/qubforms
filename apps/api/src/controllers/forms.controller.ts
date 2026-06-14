@@ -35,6 +35,16 @@ export async function deleteForm(req: Request, res: Response) {
   res.status(204).end();
 }
 
+export async function restoreForm(req: Request, res: Response) {
+  await formService.restoreForm(req.auth!.userId, String(req.params.formId));
+  res.status(204).end();
+}
+
+export async function purgeForm(req: Request, res: Response) {
+  await formService.purgeForm(req.auth!.userId, String(req.params.formId));
+  res.status(204).end();
+}
+
 export async function duplicateForm(req: Request, res: Response) {
   const form = await formService.duplicateForm(req.auth!.userId, String(req.params.formId));
   res.status(201).json(form);

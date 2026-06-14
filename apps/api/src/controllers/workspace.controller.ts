@@ -1,8 +1,17 @@
 import type { Request, Response } from "express";
 import * as ws from "../services/workspace.service";
+import * as formService from "../services/forms/form.service";
 
 const uid = (req: Request) => req.auth!.userId;
 const wid = (req: Request) => String(req.params.workspaceId);
+
+export async function listTrash(req: Request, res: Response) {
+  res.json({ forms: await formService.listTrashedForms(wid(req)) });
+}
+export async function emptyTrash(req: Request, res: Response) {
+  await formService.emptyTrash(wid(req));
+  res.status(204).end();
+}
 
 export async function getDetail(req: Request, res: Response) {
   res.json(await ws.getWorkspaceDetail(uid(req), wid(req)));
