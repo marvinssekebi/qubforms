@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, isNotNull, sql } from "drizzle-orm";
 import {
   DEFAULT_FORM_SETTINGS,
   ROLE_RANK,
@@ -9,6 +9,7 @@ import {
   type LogicAction,
   type LogicConditionGroup,
   type MemberRole,
+  type TrashedFormDto,
   type UpdateFormInput,
 } from "@qub/shared";
 import { db } from "../../db/client";
@@ -34,6 +35,7 @@ import {
   toVariableDto,
   toWelcomeDto,
 } from "./serialize";
+import { trashExpiresAt } from "./trash-util";
 
 type FormRow = typeof forms.$inferSelect;
 
@@ -62,9 +64,12 @@ export async function getFormForUser(
   userId: string,
   formId: string,
   minRole: MemberRole = "member",
+  opts: { includeTrashed?: boolean } = {},
 ): Promise<{ form: FormRow; role: MemberRole }> {
   const form = await db.query.forms.findFirst({ where: eq(forms.id, formId) });
   if (!form) throw notFound("Form not found.");
+  // Trashed forms are invisible to every normal operation; restore/purge opt in.
+  if (form.deletedAt && !opts.includeTrashed) throw notFound("Form not found.");
   const role = await getMembershipRole(userId, form.workspaceId);
   if (!role) throw forbidden("You don't have access to this form.");
   if (ROLE_RANK[role] < ROLE_RANK[minRole]) {
@@ -99,7 +104,7 @@ export async function listForms(workspaceId: string): Promise<FormSummaryDto[]> 
   const rows = await db
     .select()
     .from(forms)
-    .where(eq(forms.workspaceId, workspaceId))
+    .where(and(eq(forms.workspaceId, workspaceId), isNull(forms.deletedAt)))
     .orderBy(sql`${forms.updatedAt} desc`);
   const stats = await responseStats(rows.map((f) => f.id));
   return rows.map((f) => {
@@ -266,9 +271,39 @@ export async function updateForm(
 }
 
 export async function deleteForm(userId: string, formId: string): Promise<void> {
-  // admins+ can delete; cascades remove fields/responses/etc.
+  // admins+ can trash; the form moves to Trash (restorable for 30 days).
   await getFormForUser(userId, formId, "admin");
-  await db.delete(forms).where(eq(forms.id, formId));
+  await db.update(forms).set({ deletedAt: new Date() }).where(eq(forms.id, formId));
+}
+
+export async function listTrashedForms(workspaceId: string): Promise<TrashedFormDto[]> {
+  const rows = await db
+    .select({ id: forms.id, title: forms.title, deletedAt: forms.deletedAt })
+    .from(forms)
+    .where(and(eq(forms.workspaceId, workspaceId), isNotNull(forms.deletedAt)))
+    .orderBy(sql`${forms.deletedAt} desc`);
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    deletedAt: r.deletedAt!.toISOString(),
+    expiresAt: trashExpiresAt(r.deletedAt!).toISOString(),
+  }));
+}
+
+export async function restoreForm(userId: string, formId: string): Promise<void> {
+  const { form } = await getFormForUser(userId, formId, "admin", { includeTrashed: true });
+  if (!form.deletedAt) throw notFound("Form is not in the trash.");
+  await db.update(forms).set({ deletedAt: null, updatedAt: new Date() }).where(eq(forms.id, formId));
+}
+
+export async function purgeForm(userId: string, formId: string): Promise<void> {
+  const { form } = await getFormForUser(userId, formId, "admin", { includeTrashed: true });
+  if (!form.deletedAt) throw notFound("Form is not in the trash.");
+  await db.delete(forms).where(eq(forms.id, formId)); // hard delete; cascades
+}
+
+export async function emptyTrash(workspaceId: string): Promise<void> {
+  await db.delete(forms).where(and(eq(forms.workspaceId, workspaceId), isNotNull(forms.deletedAt)));
 }
 
 /**
