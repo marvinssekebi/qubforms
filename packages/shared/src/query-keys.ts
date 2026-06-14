@@ -16,6 +16,8 @@ export const qk = {
 
   forms: (wsId: string) => ["workspaces", wsId, "forms"] as const,
   trash: (wsId: string) => ["workspaces", wsId, "trash"] as const,
+  workspaceInsights: (wsId: string) => ["workspaces", wsId, "insights"] as const,
+  workspaceIntegrations: (wsId: string) => ["workspaces", wsId, "integrations"] as const,
   form: (formId: string) => ["forms", formId] as const,
   fields: (formId: string) => ["forms", formId, "fields"] as const,
   logic: (formId: string) => ["forms", formId, "logic"] as const,

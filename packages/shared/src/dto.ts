@@ -83,6 +83,35 @@ export interface TrashedFormDto {
   expiresAt: string; // ISO — deletedAt + 30 days
 }
 
+/** Cross-form activity rollup for the workspace Insights page (Spec B). */
+export interface WorkspaceInsightsDto {
+  totals: {
+    views: number;
+    starts: number;
+    submissions: number;
+    completionRate: number;
+    avgDurationSeconds: number;
+  };
+  timeSeries: { date: string; submissions: number }[];
+  topForms: { id: string; title: string; responses: number; completionRate: number }[];
+}
+
+/** One webhook in the workspace Integrations rollup (Spec B). */
+export interface WorkspaceWebhookDto {
+  id: string;
+  formId: string;
+  formTitle: string;
+  url: string;
+  enabled: boolean;
+  failedCount: number;
+}
+
+/** Read-only workspace Integrations overview (Spec B). */
+export interface WorkspaceIntegrationsDto {
+  webhooks: WorkspaceWebhookDto[];
+  apiKeys: ApiKeyDto[];
+}
+
 /** Invite preview shown on the accept page (no auth required). */
 export interface InvitePreviewDto {
   workspaceName: string;
