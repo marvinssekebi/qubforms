@@ -5,6 +5,9 @@ build/
 *.tsbuildinfo
 coverage/
 
+# brainstorming visual-companion scratch
+.superpowers/
+
 # env
 .env
 .env.local
