@@ -102,7 +102,47 @@ export function useDeleteForm(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (formId: string) => formsApi.remove(formId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.forms(workspaceId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.forms(workspaceId) });
+      qc.invalidateQueries({ queryKey: qk.trash(workspaceId) });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useTrashedForms(workspaceId: string) {
+  return useQuery({
+    queryKey: qk.trash(workspaceId),
+    queryFn: () => formsApi.trash(workspaceId),
+  });
+}
+
+export function useRestoreForm(workspaceId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (formId: string) => formsApi.restore(formId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.trash(workspaceId) });
+      qc.invalidateQueries({ queryKey: qk.forms(workspaceId) });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function usePurgeForm(workspaceId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (formId: string) => formsApi.purge(formId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.trash(workspaceId) }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useEmptyTrash(workspaceId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => formsApi.emptyTrash(workspaceId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.trash(workspaceId) }),
     onError: (e: Error) => toast.error(e.message),
   });
 }

@@ -11,6 +11,7 @@ import type {
   FormDetailDto,
   FormSummaryDto,
   FormVariableDto,
+  TrashedFormDto,
   HiddenFieldDto,
   LogicRuleDto,
   ThemeDto,
@@ -42,6 +43,11 @@ export const formsApi = {
   update: (formId: string, patch: UpdateFormInput) =>
     api.patch<FormDetailDto>(`/forms/${formId}`, patch),
   remove: (formId: string) => api.delete<void>(`/forms/${formId}`),
+  trash: (workspaceId: string) =>
+    api.get<{ forms: TrashedFormDto[] }>(`/workspaces/${workspaceId}/trash`).then((r) => r.forms),
+  restore: (formId: string) => api.post<void>(`/forms/${formId}/restore`),
+  purge: (formId: string) => api.delete<void>(`/forms/${formId}/permanent`),
+  emptyTrash: (workspaceId: string) => api.delete<void>(`/workspaces/${workspaceId}/trash`),
   duplicate: (formId: string) => api.post<FormDetailDto>(`/forms/${formId}/duplicate`),
   publish: (formId: string) => api.post<FormDetailDto>(`/forms/${formId}/publish`),
   close: (formId: string) => api.post<FormDetailDto>(`/forms/${formId}/close`),
