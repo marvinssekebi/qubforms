@@ -1,5 +1,5 @@
 import cron from "node-cron";
-import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { and, eq, isNotNull, lte, lt } from "drizzle-orm";
 import { db } from "../db/client";
 import { forms } from "../db/schema/index";
 import { logger } from "../lib/logger";
@@ -21,6 +21,15 @@ async function closeScheduledForms(): Promise<void> {
 
 function daysAgo(n: number): Date {
   return new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+}
+
+/** Permanently delete forms that have been in the trash longer than 30 days. */
+async function purgeExpiredTrash(): Promise<void> {
+  const purged = await db
+    .delete(forms)
+    .where(and(isNotNull(forms.deletedAt), lt(forms.deletedAt, daysAgo(30))))
+    .returning({ id: forms.id });
+  if (purged.length > 0) logger.info({ count: purged.length }, "purged expired trashed forms");
 }
 
 /** Register the platform's recurring jobs. Called once at boot. */
@@ -48,5 +57,10 @@ export function startScheduler(): void {
     void runDigests().catch((err) => logger.error({ err }, "digest job failed"));
   });
 
-  logger.info("⏰ Scheduler started (webhook retries, form closes, cleanup, digests)");
+  // Purge expired trashed forms — daily at 03:30.
+  cron.schedule("30 3 * * *", () => {
+    void purgeExpiredTrash().catch((err) => logger.error({ err }, "trash purge job failed"));
+  });
+
+  logger.info("⏰ Scheduler started (webhook retries, form closes, cleanup, digests, trash purge)");
 }
