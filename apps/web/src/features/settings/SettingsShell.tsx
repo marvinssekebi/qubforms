@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { AuthSession } from "@qub/shared";
 import { AppShell } from "@/components/app/AppShell";
 
-type Tab = "account" | "workspace" | "themes" | "api";
+type Tab = "account" | "workspace" | "api";
 
 /** Settings chrome: app shell + a left sub-nav across the settings pages (§4.9). */
 export function SettingsShell({
@@ -26,9 +26,6 @@ export function SettingsShell({
           <NavLink to="/settings/workspace" active={active === "workspace"}>
             Workspace
           </NavLink>
-          <NavLink to="/settings/themes" active={active === "themes"}>
-            Themes
-          </NavLink>
           <NavLink to="/settings/api" active={active === "api"}>
             API & keys
           </NavLink>
@@ -44,7 +41,7 @@ function NavLink({
   active,
   children,
 }: {
-  to: "/settings/account" | "/settings/workspace" | "/settings/themes" | "/settings/api";
+  to: "/settings/account" | "/settings/workspace" | "/settings/api";
   active: boolean;
   children: React.ReactNode;
 }) {
