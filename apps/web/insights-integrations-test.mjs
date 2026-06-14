@@ -25,14 +25,22 @@ try {
   await page.waitForURL(/\/insights/, { timeout: 8000 });
   await page.getByRole("heading", { name: /insights/i }).first().waitFor({ state: "visible" });
   check("insights heading", true);
-  // Stat cards render after the query resolves (behind a spinner), so wait.
+  // Blocks render after the query resolves (behind a spinner), so wait on one.
   const cardsOk = await page
     .getByText("Submissions", { exact: true })
     .first()
     .waitFor({ state: "visible", timeout: 8000 })
     .then(() => true)
     .catch(() => false);
-  check("insights stat cards", cardsOk);
+  check("insights kpi cards", cardsOk);
+  check("funnel block", (await page.getByText(/conversion funnel/i).count()) > 0);
+  check("device block", (await page.getByText(/by device/i).count()) > 0);
+  check("trend block", (await page.getByText(/views vs submissions/i).count()) > 0);
+  check("top sources block", (await page.getByText(/top sources/i).count()) > 0);
+  // Period control switches without error.
+  await page.locator('[data-testid="period-7d"]').click();
+  await page.waitForTimeout(600);
+  check("period switch", (await page.locator('[data-testid="period-7d"]').count()) > 0 && errors.length === 0);
 
   // Integrations (admin sees the nav item)
   const intNav = page.locator('[data-testid="nav-integrations"]');
