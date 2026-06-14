@@ -2,7 +2,14 @@
 
 ## 🐞 Logic rules on yes/no & choice fields silently never match
 
-**Status:** open · **Severity:** high (silent failure on the most common branching pattern) · **Found:** 2026-06-13, manual E2E on `feature/theme-editor-enhancements`
+**Status:** ✅ fixed 2026-06-14 (see _Suggested fix_ below, now implemented in
+[`LogicPanel.tsx`](./LogicPanel.tsx) via `defaultClauseValue`) · **Severity:** high
+(silent failure on the most common branching pattern) · **Found:** 2026-06-13, manual
+E2E on `feature/theme-editor-enhancements`
+
+> **Verified:** new yes/no rule (value dropdown left untouched) now seeds `value: true`,
+> and answering "Yes" jumps as configured. Confirmed end-to-end against the seeded
+> Event RSVP form.
 
 ### Symptom
 
@@ -11,7 +18,7 @@ value at the option the dropdown already shows (e.g. "Yes"), and save. The rule
 **never matches at runtime** — the jump/variable action silently never fires — even
 though the builder UI looks completely correct. No error, no validation warning.
 
-Most likely to bite the single most common branching pattern: *"If answer is Yes → jump"*.
+Most likely to bite the single most common branching pattern: _"If answer is Yes → jump"_.
 
 ### Root cause
 
@@ -34,8 +41,8 @@ The same trap applies to the `multiple_choice` value dropdown, whose default is
 
 ### Evidence
 
-Reproduced against the seeded **Event RSVP** form. Built *"If 'Will you be attending?'
-is Yes → add 10 to `score`"* without touching the value dropdown. The respondent
+Reproduced against the seeded **Event RSVP** form. Built _"If 'Will you be attending?'
+is Yes → add 10 to `score`"_ without touching the value dropdown. The respondent
 answered **Yes**, but `score` stayed `0` and the flow took the `score < 10` branch.
 
 Inspecting the persisted rule (GET `/api/forms/:id`) confirmed the stored clause:
@@ -73,5 +80,5 @@ and validate that a choice/boolean clause has a non-empty value before allowing 
 ### Regression test idea
 
 A `runFlow` unit test in `packages/shared` that asserts a yes/no `is true` clause built
-the way the UI builds it (i.e. a clause whose value is the *seeded default*) actually
+the way the UI builds it (i.e. a clause whose value is the _seeded default_) actually
 matches a `{ boolean: true }` answer — this would have caught the empty-string default.

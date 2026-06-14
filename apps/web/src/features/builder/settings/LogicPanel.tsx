@@ -47,6 +47,32 @@ function fieldLabel(f: FieldDto, i: number): string {
   return `${i + 1}. ${f.title?.trim() || "Untitled question"}`;
 }
 
+/**
+ * The value a new/retargeted clause should carry so it actually matches.
+ *
+ * Yes/no and choice fields render their value as a `<select>`. Seeding `""`
+ * there is a silent footgun: the control *displays* its first option while the
+ * persisted value stays empty, so `is`/`is_not` never match (see README). Give
+ * those fields a concrete first value; free-text fields are fine with "".
+ */
+function defaultClauseValue(field: FieldDto | undefined): LogicClause["value"] {
+  if (!field) return "";
+  if (field.type === "yes_no" || field.type === "legal") return true;
+  const firstChoice = field.properties.choices?.[0];
+  if (firstChoice) return firstChoice.label;
+  return "";
+}
+
+/** Whether a field's value control is a fixed-option `<select>` (vs. free text). */
+function isChoiceLike(field: FieldDto | undefined): boolean {
+  if (!field) return false;
+  return (
+    field.type === "yes_no" ||
+    field.type === "legal" ||
+    (field.properties.choices?.length ?? 0) > 0
+  );
+}
+
 export function LogicPanel({
   form,
   field,
@@ -89,7 +115,13 @@ export function LogicPanel({
       position: rules.length,
       conditions: {
         op: "and",
-        clauses: [{ fieldRef: field.ref, operator: "is" as LogicOperator, value: "" }],
+        clauses: [
+          {
+            fieldRef: field.ref,
+            operator: "is" as LogicOperator,
+            value: defaultClauseValue(field),
+          },
+        ],
       },
       actions: nextRef ? [{ type: "jump", toRef: nextRef }] : [],
     };
@@ -181,7 +213,10 @@ function RuleEditor({
   const addClause = () =>
     commitConditions({
       ...conditions,
-      clauses: [...conditions.clauses, { fieldRef: field.ref, operator: "is", value: "" }],
+      clauses: [
+        ...conditions.clauses,
+        { fieldRef: field.ref, operator: "is", value: defaultClauseValue(field) },
+      ],
     });
   const removeClause = (idx: number) =>
     commitConditions({
@@ -361,8 +396,17 @@ function ClauseRow({
   const needsValue = !NO_VALUE_OPS.has(clause.operator);
 
   function onSubjectChange(key: string) {
-    if (key.startsWith("var:")) onChange({ variable: key.slice(4), fieldRef: undefined });
-    else onChange({ fieldRef: key.slice(6), variable: undefined });
+    if (key.startsWith("var:")) {
+      onChange({ variable: key.slice(4), fieldRef: undefined });
+      return;
+    }
+    const ref = key.slice(6);
+    const nextField = form.fields.find((f) => f.ref === ref);
+    const patch: Partial<LogicClause> = { fieldRef: ref, variable: undefined };
+    // Retargeting onto a choice/boolean field needs a concrete value; carrying
+    // over an empty/stale value would silently never match (see README).
+    if (isChoiceLike(nextField)) patch.value = defaultClauseValue(nextField);
+    onChange(patch);
   }
 
   return (
