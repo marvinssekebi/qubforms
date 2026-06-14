@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { qk } from "@qub/shared";
+import { qk, type InsightsPeriod } from "@qub/shared";
 import { insightsApi } from "./api";
 
-export function useWorkspaceInsights(workspaceId: string) {
+export function useWorkspaceInsights(workspaceId: string, period: InsightsPeriod) {
   return useQuery({
-    queryKey: qk.workspaceInsights(workspaceId),
-    queryFn: () => insightsApi.workspace(workspaceId),
+    queryKey: [...qk.workspaceInsights(workspaceId), period],
+    queryFn: () => insightsApi.workspace(workspaceId, period),
     enabled: !!workspaceId,
   });
 }
