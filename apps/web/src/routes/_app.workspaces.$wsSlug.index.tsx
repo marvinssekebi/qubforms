@@ -197,6 +197,8 @@ function FormCard({
   return (
     <div
       className={`group relative rounded-card border border-line bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-xl ${
+        menu ? "z-30" : ""
+      } ${
         view === "list" ? "flex min-h-0 items-start justify-between gap-3 sm:items-center" : "min-h-44"
       }`}
     >
@@ -225,8 +227,8 @@ function FormCard({
         </button>
         {menu ? (
           <>
-            <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} />
-            <div className="absolute right-0 z-20 mt-1 w-40 rounded-lg border border-line bg-surface py-1 shadow-lg">
+            <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />
+            <div className="absolute right-0 z-50 mt-1 w-40 rounded-lg border border-line bg-surface py-1 shadow-lg">
               <MenuItem icon={<Copy className="h-4 w-4" />} onClick={() => { setMenu(false); onDuplicate(); }}>
                 Duplicate
               </MenuItem>
