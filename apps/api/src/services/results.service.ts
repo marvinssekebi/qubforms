@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
 import {
   FIELD_REGISTRY,
   answerToText,
@@ -8,6 +8,8 @@ import {
   summarizeField,
   type AnswerValue,
   type InsightsDto,
+  type InsightsPeriod,
+  type MetricWithDelta,
   type ResponseRowDto,
   type ResponsesPageDto,
   type ResponsesQuery,
@@ -15,6 +17,7 @@ import {
   type SummaryFieldDto,
   type WorkspaceInsightsDto,
 } from "@qub/shared";
+import { insightsWindow, deltaPct, normalizeSource } from "./forms/insights-util";
 import { db } from "../db/client";
 import {
   answers as answersTable,
@@ -112,8 +115,10 @@ export async function getInsights(userId: string, formId: string): Promise<Insig
   };
 }
 
-export async function getWorkspaceInsights(workspaceId: string): Promise<WorkspaceInsightsDto> {
-  // Non-trashed forms in this workspace.
+export async function getWorkspaceInsights(
+  workspaceId: string,
+  period: InsightsPeriod,
+): Promise<WorkspaceInsightsDto> {
   const formRows = await db
     .select({ id: forms.id, title: forms.title })
     .from(forms)
@@ -121,51 +126,140 @@ export async function getWorkspaceInsights(workspaceId: string): Promise<Workspa
   const ids = formRows.map((f) => f.id);
   const titleById = new Map(formRows.map((f) => [f.id, f.title]));
 
+  const zeroMetric: MetricWithDelta = { value: 0, deltaPct: null };
   if (ids.length === 0) {
     return {
-      totals: { views: 0, starts: 0, submissions: 0, completionRate: 0, avgDurationSeconds: 0 },
+      period,
+      totals: {
+        views: zeroMetric,
+        starts: zeroMetric,
+        submissions: zeroMetric,
+        completionRate: zeroMetric,
+        avgDurationSeconds: 0,
+      },
+      funnel: { views: 0, starts: 0, submissions: 0 },
+      devices: [],
       timeSeries: [],
+      topSources: [],
       topForms: [],
     };
   }
 
-  const [eventRows, [agg], series, perForm] = await Promise.all([
-    db
+  const win = insightsWindow(period);
+
+  // Window-bounded view/start counts for a [from,to) range (null bound = open).
+  async function eventCounts(from: Date | null, to: Date | null) {
+    const filters = [inArray(formViewEvents.formId, ids)];
+    if (from) filters.push(gte(formViewEvents.occurredAt, from));
+    if (to) filters.push(lt(formViewEvents.occurredAt, to));
+    const rows = await db
       .select({ kind: formViewEvents.kind, n: sql<number>`cast(count(*) as int)` })
       .from(formViewEvents)
-      .where(inArray(formViewEvents.formId, ids))
-      .groupBy(formViewEvents.kind),
-    db
-      .select({
-        completed: sql<number>`cast(count(*) filter (where ${responses.status} = 'completed') as int)`,
-        avg: sql<number>`coalesce(avg(${responses.durationSeconds}) filter (where ${responses.status} = 'completed'), 0)`,
-      })
-      .from(responses)
-      .where(inArray(responses.formId, ids)),
-    db
-      .select({
-        date: sql<string>`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`,
-        n: sql<number>`cast(count(*) as int)`,
-      })
-      .from(responses)
-      .where(and(inArray(responses.formId, ids), eq(responses.status, "completed")))
-      .groupBy(sql`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`)
-      .orderBy(sql`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`),
-    db
-      .select({
-        formId: responses.formId,
-        completed: sql<number>`cast(count(*) filter (where ${responses.status} = 'completed') as int)`,
-        total: sql<number>`cast(count(*) as int)`,
-      })
-      .from(responses)
-      .where(inArray(responses.formId, ids))
-      .groupBy(responses.formId),
-  ]);
+      .where(and(...filters))
+      .groupBy(formViewEvents.kind);
+    const m = new Map(rows.map((r) => [r.kind, r.n]));
+    return { views: m.get("view") ?? 0, starts: m.get("start") ?? 0 };
+  }
 
-  const events = new Map(eventRows.map((e) => [e.kind, e.n]));
-  const views = events.get("view") ?? 0;
-  const starts = events.get("start") ?? 0;
-  const submissions = agg?.completed ?? 0;
+  // Window-bounded completed-response count + avg duration.
+  async function submissionAgg(from: Date | null, to: Date | null) {
+    const filters = [inArray(responses.formId, ids), eq(responses.status, "completed")];
+    if (from) filters.push(gte(responses.submittedAt, from));
+    if (to) filters.push(lt(responses.submittedAt, to));
+    const [row] = await db
+      .select({
+        completed: sql<number>`cast(count(*) as int)`,
+        avg: sql<number>`coalesce(avg(${responses.durationSeconds}), 0)`,
+      })
+      .from(responses)
+      .where(and(...filters));
+    return { submissions: row?.completed ?? 0, avg: Number(row?.avg ?? 0) };
+  }
+
+  const curFrom = win?.from ?? null;
+  const [curEvents, curSub, prevEvents, prevSub, deviceRows, viewSeries, subSeries, sourceRows, perForm] =
+    await Promise.all([
+      eventCounts(curFrom, null),
+      submissionAgg(curFrom, null),
+      win ? eventCounts(win.prevFrom, win.prevTo) : Promise.resolve({ views: 0, starts: 0 }),
+      win ? submissionAgg(win.prevFrom, win.prevTo) : Promise.resolve({ submissions: 0, avg: 0 }),
+      (() => {
+        const f = [inArray(formViewEvents.formId, ids)];
+        if (curFrom) f.push(gte(formViewEvents.occurredAt, curFrom));
+        return db
+          .select({
+            device: sql<string>`coalesce(${formViewEvents.deviceType}, 'unknown')`,
+            n: sql<number>`cast(count(*) as int)`,
+          })
+          .from(formViewEvents)
+          .where(and(...f))
+          .groupBy(sql`coalesce(${formViewEvents.deviceType}, 'unknown')`);
+      })(),
+      (() => {
+        const f = [inArray(formViewEvents.formId, ids), eq(formViewEvents.kind, "view")];
+        if (curFrom) f.push(gte(formViewEvents.occurredAt, curFrom));
+        return db
+          .select({ date: sql<string>`to_char(${formViewEvents.occurredAt}, 'YYYY-MM-DD')`, n: sql<number>`cast(count(*) as int)` })
+          .from(formViewEvents)
+          .where(and(...f))
+          .groupBy(sql`to_char(${formViewEvents.occurredAt}, 'YYYY-MM-DD')`);
+      })(),
+      (() => {
+        const f = [inArray(responses.formId, ids), eq(responses.status, "completed")];
+        if (curFrom) f.push(gte(responses.submittedAt, curFrom));
+        return db
+          .select({ date: sql<string>`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`, n: sql<number>`cast(count(*) as int)` })
+          .from(responses)
+          .where(and(...f))
+          .groupBy(sql`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`);
+      })(),
+      (() => {
+        const f = [inArray(responses.formId, ids), eq(responses.status, "completed")];
+        if (curFrom) f.push(gte(responses.submittedAt, curFrom));
+        return db
+          .select({ referer: sql<string | null>`${responses.metadata}->>'referer'`, n: sql<number>`cast(count(*) as int)` })
+          .from(responses)
+          .where(and(...f))
+          .groupBy(sql`${responses.metadata}->>'referer'`);
+      })(),
+      (() => {
+        const f = [inArray(responses.formId, ids)];
+        if (curFrom) f.push(gte(responses.submittedAt, curFrom));
+        return db
+          .select({
+            formId: responses.formId,
+            completed: sql<number>`cast(count(*) filter (where ${responses.status} = 'completed') as int)`,
+            total: sql<number>`cast(count(*) as int)`,
+          })
+          .from(responses)
+          .where(and(...f))
+          .groupBy(responses.formId);
+      })(),
+    ]);
+
+  const curCompletion = curEvents.starts > 0 ? Math.round((curSub.submissions / curEvents.starts) * 100) : 0;
+  const prevCompletion = prevEvents.starts > 0 ? Math.round((prevSub.submissions / prevEvents.starts) * 100) : 0;
+  const metric = (value: number, prev: number): MetricWithDelta => ({
+    value,
+    deltaPct: win ? deltaPct(value, prev) : null,
+  });
+
+  const dates = new Set<string>([...viewSeries.map((s) => s.date), ...subSeries.map((s) => s.date)]);
+  const viewByDate = new Map(viewSeries.map((s) => [s.date, s.n]));
+  const subByDate = new Map(subSeries.map((s) => [s.date, s.n]));
+  const timeSeries = [...dates]
+    .sort()
+    .map((date) => ({ date, views: viewByDate.get(date) ?? 0, submissions: subByDate.get(date) ?? 0 }));
+
+  const sources = new Map<string, number>();
+  for (const r of sourceRows) {
+    const key = normalizeSource(r.referer);
+    sources.set(key, (sources.get(key) ?? 0) + r.n);
+  }
+  const topSources = [...sources.entries()]
+    .map(([source, count]) => ({ source, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
 
   const topForms = perForm
     .map((p) => ({
@@ -178,14 +272,18 @@ export async function getWorkspaceInsights(workspaceId: string): Promise<Workspa
     .slice(0, 10);
 
   return {
+    period,
     totals: {
-      views,
-      starts,
-      submissions,
-      completionRate: starts > 0 ? Math.round((submissions / starts) * 100) : 0,
-      avgDurationSeconds: Math.round(Number(agg?.avg ?? 0)),
+      views: metric(curEvents.views, prevEvents.views),
+      starts: metric(curEvents.starts, prevEvents.starts),
+      submissions: metric(curSub.submissions, prevSub.submissions),
+      completionRate: metric(curCompletion, prevCompletion),
+      avgDurationSeconds: Math.round(curSub.avg),
     },
-    timeSeries: series.map((s) => ({ date: s.date, submissions: s.n })),
+    funnel: { views: curEvents.views, starts: curEvents.starts, submissions: curSub.submissions },
+    devices: deviceRows.map((d) => ({ device: d.device, count: d.n })).sort((a, b) => b.count - a.count),
+    timeSeries,
+    topSources,
     topForms,
   };
 }
