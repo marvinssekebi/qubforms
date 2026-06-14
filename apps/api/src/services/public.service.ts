@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import {
   runFlow,
   validateAnswer,
@@ -42,8 +42,10 @@ interface PublicCtx {
 }
 
 async function findPublishedForm(slug: string): Promise<FormRow> {
-  const form = await db.query.forms.findFirst({ where: eq(forms.slug, slug) });
-  // Draft/missing forms are 404 to the public (no information leak).
+  const form = await db.query.forms.findFirst({
+    where: and(eq(forms.slug, slug), isNull(forms.deletedAt)),
+  });
+  // Draft/missing/trashed forms are 404 to the public (no information leak).
   if (!form || form.status === "draft") throw notFound("Form not found.");
   return form;
 }
@@ -195,7 +197,9 @@ export async function submitResponse(
   const response = await getPartialResponse(responseId);
   if (response.status === "completed") throw badRequest("This response is already submitted.");
 
-  const form = await db.query.forms.findFirst({ where: eq(forms.id, response.formId) });
+  const form = await db.query.forms.findFirst({
+    where: and(eq(forms.id, response.formId), isNull(forms.deletedAt)),
+  });
   if (!form) throw notFound("Form not found.");
 
   const refMap = await fieldsByRef(response.formId);
@@ -327,7 +331,7 @@ export async function recordEvent(
   ctx: PublicCtx,
 ): Promise<void> {
   const form = await db.query.forms.findFirst({
-    where: eq(forms.slug, slug),
+    where: and(eq(forms.slug, slug), isNull(forms.deletedAt)),
     columns: { id: true, status: true },
   });
   if (!form || form.status === "draft") return; // silently ignore

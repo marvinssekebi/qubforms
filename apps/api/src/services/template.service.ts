@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { TemplateSummaryDto } from "@qub/shared";
 import { db } from "../db/client";
 import { fields, forms, welcomeScreens } from "../db/schema/index";
@@ -11,7 +11,9 @@ export async function listTemplates(): Promise<TemplateSummaryDto[]> {
   const rows = await db
     .select()
     .from(forms)
-    .where(and(eq(forms.isTemplate, true), eq(forms.status, "published")));
+    .where(
+      and(eq(forms.isTemplate, true), eq(forms.status, "published"), isNull(forms.deletedAt)),
+    );
   if (rows.length === 0) return [];
 
   const ids = rows.map((f) => f.id);

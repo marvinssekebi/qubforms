@@ -1,4 +1,4 @@
-import { and, eq, gt, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { env } from "../../env";
 import { logger } from "../../lib/logger";
 import { db } from "../../db/client";
@@ -93,6 +93,7 @@ async function sendWorkspaceDigest(
     .where(
       and(
         eq(forms.workspaceId, ws.id),
+        isNull(forms.deletedAt),
         or(
           sql`${forms.settings}->>'digestCadence' = 'inherit'`,
           sql`${forms.settings}->>'digestCadence' IS NULL`,
@@ -175,7 +176,12 @@ export async function runDigests(now: Date = new Date()): Promise<RunResult> {
       lastSentAt: forms.digestLastSentAt,
     })
     .from(forms)
-    .where(sql`${forms.settings}->>'digestCadence' IN ('daily','weekly','monthly')`);
+    .where(
+      and(
+        isNull(forms.deletedAt),
+        sql`${forms.settings}->>'digestCadence' IN ('daily','weekly','monthly')`,
+      ),
+    );
   for (const f of formRows) {
     if (!isDue(f.cadence, now, f.lastSentAt)) {
       result.skipped += 1;
