@@ -75,6 +75,14 @@ export interface WorkspaceDetailDto {
   invites: WorkspaceInviteDto[];
 }
 
+/** A soft-deleted form shown in the workspace Trash (Spec A). */
+export interface TrashedFormDto {
+  id: string;
+  title: string;
+  deletedAt: string; // ISO
+  expiresAt: string; // ISO — deletedAt + 30 days
+}
+
 /** Invite preview shown on the accept page (no auth required). */
 export interface InvitePreviewDto {
   workspaceName: string;

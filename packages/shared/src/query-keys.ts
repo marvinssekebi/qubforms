@@ -15,6 +15,7 @@ export const qk = {
   template: (slug: string) => ["templates", slug] as const,
 
   forms: (wsId: string) => ["workspaces", wsId, "forms"] as const,
+  trash: (wsId: string) => ["workspaces", wsId, "trash"] as const,
   form: (formId: string) => ["forms", formId] as const,
   fields: (formId: string) => ["forms", formId, "fields"] as const,
   logic: (formId: string) => ["forms", formId, "logic"] as const,
