@@ -23,9 +23,12 @@ import { Route as InvitesTokenRouteImport } from './routes/invites.$token'
 import { Route as ErrorsStatusRouteImport } from './routes/errors.$status'
 import { Route as AppWorkspacesWsSlugRouteImport } from './routes/_app.workspaces.$wsSlug'
 import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app.settings.workspace'
-import { Route as AppSettingsThemesRouteImport } from './routes/_app.settings.themes'
 import { Route as AppSettingsApiRouteImport } from './routes/_app.settings.api'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app.settings.account'
+import { Route as AppWorkspacesWsSlugIndexRouteImport } from './routes/_app.workspaces.$wsSlug.index'
+import { Route as AppWorkspacesWsSlugThemesRouteImport } from './routes/_app.workspaces.$wsSlug.themes'
+import { Route as AppWorkspacesWsSlugTemplatesRouteImport } from './routes/_app.workspaces.$wsSlug.templates'
+import { Route as AppWorkspacesWsSlugMembersRouteImport } from './routes/_app.workspaces.$wsSlug.members'
 import { Route as AppFormFormIdShareRouteImport } from './routes/_app.form.$formId.share'
 import { Route as AppFormFormIdResultsRouteImport } from './routes/_app.form.$formId.results'
 import { Route as AppFormFormIdPreviewRouteImport } from './routes/_app.form.$formId.preview'
@@ -101,11 +104,6 @@ const AppSettingsWorkspaceRoute = AppSettingsWorkspaceRouteImport.update({
   path: '/settings/workspace',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsThemesRoute = AppSettingsThemesRouteImport.update({
-  id: '/settings/themes',
-  path: '/settings/themes',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsApiRoute = AppSettingsApiRouteImport.update({
   id: '/settings/api',
   path: '/settings/api',
@@ -116,6 +114,30 @@ const AppSettingsAccountRoute = AppSettingsAccountRouteImport.update({
   path: '/settings/account',
   getParentRoute: () => AppRoute,
 } as any)
+const AppWorkspacesWsSlugIndexRoute =
+  AppWorkspacesWsSlugIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppWorkspacesWsSlugRoute,
+  } as any)
+const AppWorkspacesWsSlugThemesRoute =
+  AppWorkspacesWsSlugThemesRouteImport.update({
+    id: '/themes',
+    path: '/themes',
+    getParentRoute: () => AppWorkspacesWsSlugRoute,
+  } as any)
+const AppWorkspacesWsSlugTemplatesRoute =
+  AppWorkspacesWsSlugTemplatesRouteImport.update({
+    id: '/templates',
+    path: '/templates',
+    getParentRoute: () => AppWorkspacesWsSlugRoute,
+  } as any)
+const AppWorkspacesWsSlugMembersRoute =
+  AppWorkspacesWsSlugMembersRouteImport.update({
+    id: '/members',
+    path: '/members',
+    getParentRoute: () => AppWorkspacesWsSlugRoute,
+  } as any)
 const AppFormFormIdShareRoute = AppFormFormIdShareRouteImport.update({
   id: '/form/$formId/share',
   path: '/form/$formId/share',
@@ -156,14 +178,17 @@ export interface FileRoutesByFullPath {
   '/verify-email/$token': typeof VerifyEmailTokenRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/api': typeof AppSettingsApiRoute
-  '/settings/themes': typeof AppSettingsThemesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
-  '/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRoute
+  '/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRouteWithChildren
   '/form/$formId/connect': typeof AppFormFormIdConnectRoute
   '/form/$formId/create': typeof AppFormFormIdCreateRoute
   '/form/$formId/preview': typeof AppFormFormIdPreviewRoute
   '/form/$formId/results': typeof AppFormFormIdResultsRoute
   '/form/$formId/share': typeof AppFormFormIdShareRoute
+  '/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
+  '/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
+  '/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
+  '/workspaces/$wsSlug/': typeof AppWorkspacesWsSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -179,14 +204,16 @@ export interface FileRoutesByTo {
   '/verify-email/$token': typeof VerifyEmailTokenRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/api': typeof AppSettingsApiRoute
-  '/settings/themes': typeof AppSettingsThemesRoute
   '/settings/workspace': typeof AppSettingsWorkspaceRoute
-  '/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRoute
   '/form/$formId/connect': typeof AppFormFormIdConnectRoute
   '/form/$formId/create': typeof AppFormFormIdCreateRoute
   '/form/$formId/preview': typeof AppFormFormIdPreviewRoute
   '/form/$formId/results': typeof AppFormFormIdResultsRoute
   '/form/$formId/share': typeof AppFormFormIdShareRoute
+  '/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
+  '/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
+  '/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
+  '/workspaces/$wsSlug': typeof AppWorkspacesWsSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -204,14 +231,17 @@ export interface FileRoutesById {
   '/verify-email/$token': typeof VerifyEmailTokenRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/api': typeof AppSettingsApiRoute
-  '/_app/settings/themes': typeof AppSettingsThemesRoute
   '/_app/settings/workspace': typeof AppSettingsWorkspaceRoute
-  '/_app/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRoute
+  '/_app/workspaces/$wsSlug': typeof AppWorkspacesWsSlugRouteWithChildren
   '/_app/form/$formId/connect': typeof AppFormFormIdConnectRoute
   '/_app/form/$formId/create': typeof AppFormFormIdCreateRoute
   '/_app/form/$formId/preview': typeof AppFormFormIdPreviewRoute
   '/_app/form/$formId/results': typeof AppFormFormIdResultsRoute
   '/_app/form/$formId/share': typeof AppFormFormIdShareRoute
+  '/_app/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
+  '/_app/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
+  '/_app/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
+  '/_app/workspaces/$wsSlug/': typeof AppWorkspacesWsSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -229,7 +259,6 @@ export interface FileRouteTypes {
     | '/verify-email/$token'
     | '/settings/account'
     | '/settings/api'
-    | '/settings/themes'
     | '/settings/workspace'
     | '/workspaces/$wsSlug'
     | '/form/$formId/connect'
@@ -237,6 +266,10 @@ export interface FileRouteTypes {
     | '/form/$formId/preview'
     | '/form/$formId/results'
     | '/form/$formId/share'
+    | '/workspaces/$wsSlug/members'
+    | '/workspaces/$wsSlug/templates'
+    | '/workspaces/$wsSlug/themes'
+    | '/workspaces/$wsSlug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -252,14 +285,16 @@ export interface FileRouteTypes {
     | '/verify-email/$token'
     | '/settings/account'
     | '/settings/api'
-    | '/settings/themes'
     | '/settings/workspace'
-    | '/workspaces/$wsSlug'
     | '/form/$formId/connect'
     | '/form/$formId/create'
     | '/form/$formId/preview'
     | '/form/$formId/results'
     | '/form/$formId/share'
+    | '/workspaces/$wsSlug/members'
+    | '/workspaces/$wsSlug/templates'
+    | '/workspaces/$wsSlug/themes'
+    | '/workspaces/$wsSlug'
   id:
     | '__root__'
     | '/'
@@ -276,7 +311,6 @@ export interface FileRouteTypes {
     | '/verify-email/$token'
     | '/_app/settings/account'
     | '/_app/settings/api'
-    | '/_app/settings/themes'
     | '/_app/settings/workspace'
     | '/_app/workspaces/$wsSlug'
     | '/_app/form/$formId/connect'
@@ -284,6 +318,10 @@ export interface FileRouteTypes {
     | '/_app/form/$formId/preview'
     | '/_app/form/$formId/results'
     | '/_app/form/$formId/share'
+    | '/_app/workspaces/$wsSlug/members'
+    | '/_app/workspaces/$wsSlug/templates'
+    | '/_app/workspaces/$wsSlug/themes'
+    | '/_app/workspaces/$wsSlug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -400,13 +438,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsWorkspaceRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings/themes': {
-      id: '/_app/settings/themes'
-      path: '/settings/themes'
-      fullPath: '/settings/themes'
-      preLoaderRoute: typeof AppSettingsThemesRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings/api': {
       id: '/_app/settings/api'
       path: '/settings/api'
@@ -420,6 +451,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/account'
       preLoaderRoute: typeof AppSettingsAccountRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/workspaces/$wsSlug/': {
+      id: '/_app/workspaces/$wsSlug/'
+      path: '/'
+      fullPath: '/workspaces/$wsSlug/'
+      preLoaderRoute: typeof AppWorkspacesWsSlugIndexRouteImport
+      parentRoute: typeof AppWorkspacesWsSlugRoute
+    }
+    '/_app/workspaces/$wsSlug/themes': {
+      id: '/_app/workspaces/$wsSlug/themes'
+      path: '/themes'
+      fullPath: '/workspaces/$wsSlug/themes'
+      preLoaderRoute: typeof AppWorkspacesWsSlugThemesRouteImport
+      parentRoute: typeof AppWorkspacesWsSlugRoute
+    }
+    '/_app/workspaces/$wsSlug/templates': {
+      id: '/_app/workspaces/$wsSlug/templates'
+      path: '/templates'
+      fullPath: '/workspaces/$wsSlug/templates'
+      preLoaderRoute: typeof AppWorkspacesWsSlugTemplatesRouteImport
+      parentRoute: typeof AppWorkspacesWsSlugRoute
+    }
+    '/_app/workspaces/$wsSlug/members': {
+      id: '/_app/workspaces/$wsSlug/members'
+      path: '/members'
+      fullPath: '/workspaces/$wsSlug/members'
+      preLoaderRoute: typeof AppWorkspacesWsSlugMembersRouteImport
+      parentRoute: typeof AppWorkspacesWsSlugRoute
     }
     '/_app/form/$formId/share': {
       id: '/_app/form/$formId/share'
@@ -459,12 +518,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppWorkspacesWsSlugRouteChildren {
+  AppWorkspacesWsSlugMembersRoute: typeof AppWorkspacesWsSlugMembersRoute
+  AppWorkspacesWsSlugTemplatesRoute: typeof AppWorkspacesWsSlugTemplatesRoute
+  AppWorkspacesWsSlugThemesRoute: typeof AppWorkspacesWsSlugThemesRoute
+  AppWorkspacesWsSlugIndexRoute: typeof AppWorkspacesWsSlugIndexRoute
+}
+
+const AppWorkspacesWsSlugRouteChildren: AppWorkspacesWsSlugRouteChildren = {
+  AppWorkspacesWsSlugMembersRoute: AppWorkspacesWsSlugMembersRoute,
+  AppWorkspacesWsSlugTemplatesRoute: AppWorkspacesWsSlugTemplatesRoute,
+  AppWorkspacesWsSlugThemesRoute: AppWorkspacesWsSlugThemesRoute,
+  AppWorkspacesWsSlugIndexRoute: AppWorkspacesWsSlugIndexRoute,
+}
+
+const AppWorkspacesWsSlugRouteWithChildren =
+  AppWorkspacesWsSlugRoute._addFileChildren(AppWorkspacesWsSlugRouteChildren)
+
 interface AppRouteChildren {
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsApiRoute: typeof AppSettingsApiRoute
-  AppSettingsThemesRoute: typeof AppSettingsThemesRoute
   AppSettingsWorkspaceRoute: typeof AppSettingsWorkspaceRoute
-  AppWorkspacesWsSlugRoute: typeof AppWorkspacesWsSlugRoute
+  AppWorkspacesWsSlugRoute: typeof AppWorkspacesWsSlugRouteWithChildren
   AppFormFormIdConnectRoute: typeof AppFormFormIdConnectRoute
   AppFormFormIdCreateRoute: typeof AppFormFormIdCreateRoute
   AppFormFormIdPreviewRoute: typeof AppFormFormIdPreviewRoute
@@ -475,9 +550,8 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsApiRoute: AppSettingsApiRoute,
-  AppSettingsThemesRoute: AppSettingsThemesRoute,
   AppSettingsWorkspaceRoute: AppSettingsWorkspaceRoute,
-  AppWorkspacesWsSlugRoute: AppWorkspacesWsSlugRoute,
+  AppWorkspacesWsSlugRoute: AppWorkspacesWsSlugRouteWithChildren,
   AppFormFormIdConnectRoute: AppFormFormIdConnectRoute,
   AppFormFormIdCreateRoute: AppFormFormIdCreateRoute,
   AppFormFormIdPreviewRoute: AppFormFormIdPreviewRoute,
