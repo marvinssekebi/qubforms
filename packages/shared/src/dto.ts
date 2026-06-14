@@ -83,16 +83,27 @@ export interface TrashedFormDto {
   expiresAt: string; // ISO — deletedAt + 30 days
 }
 
-/** Cross-form activity rollup for the workspace Insights page (Spec B). */
+export type InsightsPeriod = "7d" | "30d" | "90d" | "all";
+
+export interface MetricWithDelta {
+  value: number;
+  deltaPct: number | null; // null when period === "all" or no prior baseline
+}
+
+/** Cross-form analytics for the workspace Insights page. */
 export interface WorkspaceInsightsDto {
+  period: InsightsPeriod;
   totals: {
-    views: number;
-    starts: number;
-    submissions: number;
-    completionRate: number;
+    views: MetricWithDelta;
+    starts: MetricWithDelta;
+    submissions: MetricWithDelta;
+    completionRate: MetricWithDelta;
     avgDurationSeconds: number;
   };
-  timeSeries: { date: string; submissions: number }[];
+  funnel: { views: number; starts: number; submissions: number };
+  devices: { device: string; count: number }[];
+  timeSeries: { date: string; views: number; submissions: number }[];
+  topSources: { source: string; count: number }[];
   topForms: { id: string; title: string; responses: number; completionRate: number }[];
 }
 
