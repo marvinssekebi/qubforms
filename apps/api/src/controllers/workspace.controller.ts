@@ -1,11 +1,18 @@
 import type { Request, Response } from "express";
+import { z } from "zod";
 import * as ws from "../services/workspace.service";
 import * as formService from "../services/forms/form.service";
 import { getWorkspaceInsights } from "../services/results.service";
 import { getWorkspaceIntegrations } from "../services/integrations/rollup.service";
+import { getQuery } from "../http/validate";
 
 const uid = (req: Request) => req.auth!.userId;
 const wid = (req: Request) => String(req.params.workspaceId);
+
+/** Query schema for the Insights endpoint; shared with the route's validator. */
+export const insightsQuerySchema = z.object({
+  period: z.enum(["7d", "30d", "90d", "all"]).default("30d"),
+});
 
 export async function listTrash(req: Request, res: Response) {
   res.json({ forms: await formService.listTrashedForms(wid(req)) });
@@ -15,7 +22,8 @@ export async function emptyTrash(req: Request, res: Response) {
   res.status(204).end();
 }
 export async function insights(req: Request, res: Response) {
-  res.json(await getWorkspaceInsights(wid(req)));
+  const { period } = getQuery<typeof insightsQuerySchema>(req);
+  res.json(await getWorkspaceInsights(wid(req), period));
 }
 export async function integrations(req: Request, res: Response) {
   res.json(await getWorkspaceIntegrations(wid(req)));

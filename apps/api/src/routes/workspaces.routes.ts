@@ -32,7 +32,11 @@ workspacesRouter.post(
 workspacesRouter.get("/:workspaceId/trash", asyncHandler(ws.listTrash));
 workspacesRouter.delete("/:workspaceId/trash", requireRole("admin"), asyncHandler(ws.emptyTrash));
 
-workspacesRouter.get("/:workspaceId/insights", asyncHandler(ws.insights));
+workspacesRouter.get(
+  "/:workspaceId/insights",
+  validate({ query: ws.insightsQuerySchema }),
+  asyncHandler(ws.insights),
+);
 workspacesRouter.get(
   "/:workspaceId/integrations",
   requireRole("admin"),
