@@ -26,6 +26,7 @@ import { Route as AppSettingsWorkspaceRouteImport } from './routes/_app.settings
 import { Route as AppSettingsApiRouteImport } from './routes/_app.settings.api'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app.settings.account'
 import { Route as AppWorkspacesWsSlugIndexRouteImport } from './routes/_app.workspaces.$wsSlug.index'
+import { Route as AppWorkspacesWsSlugTrashRouteImport } from './routes/_app.workspaces.$wsSlug.trash'
 import { Route as AppWorkspacesWsSlugThemesRouteImport } from './routes/_app.workspaces.$wsSlug.themes'
 import { Route as AppWorkspacesWsSlugTemplatesRouteImport } from './routes/_app.workspaces.$wsSlug.templates'
 import { Route as AppWorkspacesWsSlugMembersRouteImport } from './routes/_app.workspaces.$wsSlug.members'
@@ -120,6 +121,12 @@ const AppWorkspacesWsSlugIndexRoute =
     path: '/',
     getParentRoute: () => AppWorkspacesWsSlugRoute,
   } as any)
+const AppWorkspacesWsSlugTrashRoute =
+  AppWorkspacesWsSlugTrashRouteImport.update({
+    id: '/trash',
+    path: '/trash',
+    getParentRoute: () => AppWorkspacesWsSlugRoute,
+  } as any)
 const AppWorkspacesWsSlugThemesRoute =
   AppWorkspacesWsSlugThemesRouteImport.update({
     id: '/themes',
@@ -188,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
   '/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
   '/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
+  '/workspaces/$wsSlug/trash': typeof AppWorkspacesWsSlugTrashRoute
   '/workspaces/$wsSlug/': typeof AppWorkspacesWsSlugIndexRoute
 }
 export interface FileRoutesByTo {
@@ -213,6 +221,7 @@ export interface FileRoutesByTo {
   '/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
   '/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
   '/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
+  '/workspaces/$wsSlug/trash': typeof AppWorkspacesWsSlugTrashRoute
   '/workspaces/$wsSlug': typeof AppWorkspacesWsSlugIndexRoute
 }
 export interface FileRoutesById {
@@ -241,6 +250,7 @@ export interface FileRoutesById {
   '/_app/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
   '/_app/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
   '/_app/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
+  '/_app/workspaces/$wsSlug/trash': typeof AppWorkspacesWsSlugTrashRoute
   '/_app/workspaces/$wsSlug/': typeof AppWorkspacesWsSlugIndexRoute
 }
 export interface FileRouteTypes {
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | '/workspaces/$wsSlug/members'
     | '/workspaces/$wsSlug/templates'
     | '/workspaces/$wsSlug/themes'
+    | '/workspaces/$wsSlug/trash'
     | '/workspaces/$wsSlug/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/workspaces/$wsSlug/members'
     | '/workspaces/$wsSlug/templates'
     | '/workspaces/$wsSlug/themes'
+    | '/workspaces/$wsSlug/trash'
     | '/workspaces/$wsSlug'
   id:
     | '__root__'
@@ -321,6 +333,7 @@ export interface FileRouteTypes {
     | '/_app/workspaces/$wsSlug/members'
     | '/_app/workspaces/$wsSlug/templates'
     | '/_app/workspaces/$wsSlug/themes'
+    | '/_app/workspaces/$wsSlug/trash'
     | '/_app/workspaces/$wsSlug/'
   fileRoutesById: FileRoutesById
 }
@@ -459,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkspacesWsSlugIndexRouteImport
       parentRoute: typeof AppWorkspacesWsSlugRoute
     }
+    '/_app/workspaces/$wsSlug/trash': {
+      id: '/_app/workspaces/$wsSlug/trash'
+      path: '/trash'
+      fullPath: '/workspaces/$wsSlug/trash'
+      preLoaderRoute: typeof AppWorkspacesWsSlugTrashRouteImport
+      parentRoute: typeof AppWorkspacesWsSlugRoute
+    }
     '/_app/workspaces/$wsSlug/themes': {
       id: '/_app/workspaces/$wsSlug/themes'
       path: '/themes'
@@ -522,6 +542,7 @@ interface AppWorkspacesWsSlugRouteChildren {
   AppWorkspacesWsSlugMembersRoute: typeof AppWorkspacesWsSlugMembersRoute
   AppWorkspacesWsSlugTemplatesRoute: typeof AppWorkspacesWsSlugTemplatesRoute
   AppWorkspacesWsSlugThemesRoute: typeof AppWorkspacesWsSlugThemesRoute
+  AppWorkspacesWsSlugTrashRoute: typeof AppWorkspacesWsSlugTrashRoute
   AppWorkspacesWsSlugIndexRoute: typeof AppWorkspacesWsSlugIndexRoute
 }
 
@@ -529,6 +550,7 @@ const AppWorkspacesWsSlugRouteChildren: AppWorkspacesWsSlugRouteChildren = {
   AppWorkspacesWsSlugMembersRoute: AppWorkspacesWsSlugMembersRoute,
   AppWorkspacesWsSlugTemplatesRoute: AppWorkspacesWsSlugTemplatesRoute,
   AppWorkspacesWsSlugThemesRoute: AppWorkspacesWsSlugThemesRoute,
+  AppWorkspacesWsSlugTrashRoute: AppWorkspacesWsSlugTrashRoute,
   AppWorkspacesWsSlugIndexRoute: AppWorkspacesWsSlugIndexRoute,
 }
 

@@ -148,8 +148,8 @@ function DashboardPage() {
         open={!!toDelete}
         destructive
         title={`Delete "${toDelete?.title}"?`}
-        description="This permanently deletes the form and all its responses. This can't be undone."
-        confirmLabel="Delete form"
+        description="This moves the form to Trash. You can restore it for 30 days."
+        confirmLabel="Move to Trash"
         onCancel={() => setToDelete(null)}
         onConfirm={() => {
           if (toDelete) deleteForm.mutate(toDelete.id);

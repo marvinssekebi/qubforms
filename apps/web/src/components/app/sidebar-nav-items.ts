@@ -1,4 +1,4 @@
-import { LayoutGrid, FileText, Palette, Users, type LucideIcon } from "lucide-react";
+import { LayoutGrid, FileText, Palette, Users, Trash2, type LucideIcon } from "lucide-react";
 
 /**
  * Workspace sidebar sections. `to` values are literal TanStack route paths;
@@ -11,7 +11,8 @@ export interface NavItem {
     | "/workspaces/$wsSlug"
     | "/workspaces/$wsSlug/templates"
     | "/workspaces/$wsSlug/themes"
-    | "/workspaces/$wsSlug/members";
+    | "/workspaces/$wsSlug/members"
+    | "/workspaces/$wsSlug/trash";
   icon: LucideIcon;
   exact?: boolean;
 }
@@ -21,4 +22,5 @@ export const SIDEBAR_NAV_ITEMS: NavItem[] = [
   { label: "Templates", to: "/workspaces/$wsSlug/templates", icon: FileText },
   { label: "Themes", to: "/workspaces/$wsSlug/themes", icon: Palette },
   { label: "Members", to: "/workspaces/$wsSlug/members", icon: Users },
+  { label: "Trash", to: "/workspaces/$wsSlug/trash", icon: Trash2 },
 ];
