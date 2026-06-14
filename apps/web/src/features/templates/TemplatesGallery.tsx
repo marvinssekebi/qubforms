@@ -12,12 +12,18 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 
 /** Public template gallery (spec §4.3). `category` filters to one section. */
-export function TemplatesGallery({ category }: { category?: string }) {
+export function TemplatesGallery({
+  category,
+  workspaceId,
+}: {
+  category?: string;
+  workspaceId?: string;
+}) {
   const { data: templates, isLoading } = useTemplates();
   const { session } = useAuth();
   const navigate = useNavigate();
-  const workspaceId = session?.workspaces[0]?.id ?? "";
-  const useTemplate = useUseTemplate(workspaceId);
+  const activeWorkspaceId = workspaceId ?? session?.workspaces[0]?.id ?? "";
+  const useTemplate = useUseTemplate(activeWorkspaceId);
   const [preview, setPreview] = React.useState<TemplateSummaryDto | null>(null);
   const [query, setQuery] = React.useState("");
   const [activeCat, setActiveCat] = React.useState<string | null>(null);
