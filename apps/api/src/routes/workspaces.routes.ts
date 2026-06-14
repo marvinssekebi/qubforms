@@ -32,6 +32,13 @@ workspacesRouter.post(
 workspacesRouter.get("/:workspaceId/trash", asyncHandler(ws.listTrash));
 workspacesRouter.delete("/:workspaceId/trash", requireRole("admin"), asyncHandler(ws.emptyTrash));
 
+workspacesRouter.get("/:workspaceId/insights", asyncHandler(ws.insights));
+workspacesRouter.get(
+  "/:workspaceId/integrations",
+  requireRole("admin"),
+  asyncHandler(ws.integrations),
+);
+
 workspacesRouter.get("/:workspaceId/themes", asyncHandler(forms.listThemes));
 workspacesRouter.post(
   "/:workspaceId/themes",
