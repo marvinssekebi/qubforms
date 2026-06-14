@@ -30,6 +30,8 @@ import { Route as AppWorkspacesWsSlugTrashRouteImport } from './routes/_app.work
 import { Route as AppWorkspacesWsSlugThemesRouteImport } from './routes/_app.workspaces.$wsSlug.themes'
 import { Route as AppWorkspacesWsSlugTemplatesRouteImport } from './routes/_app.workspaces.$wsSlug.templates'
 import { Route as AppWorkspacesWsSlugMembersRouteImport } from './routes/_app.workspaces.$wsSlug.members'
+import { Route as AppWorkspacesWsSlugIntegrationsRouteImport } from './routes/_app.workspaces.$wsSlug.integrations'
+import { Route as AppWorkspacesWsSlugInsightsRouteImport } from './routes/_app.workspaces.$wsSlug.insights'
 import { Route as AppFormFormIdShareRouteImport } from './routes/_app.form.$formId.share'
 import { Route as AppFormFormIdResultsRouteImport } from './routes/_app.form.$formId.results'
 import { Route as AppFormFormIdPreviewRouteImport } from './routes/_app.form.$formId.preview'
@@ -145,6 +147,18 @@ const AppWorkspacesWsSlugMembersRoute =
     path: '/members',
     getParentRoute: () => AppWorkspacesWsSlugRoute,
   } as any)
+const AppWorkspacesWsSlugIntegrationsRoute =
+  AppWorkspacesWsSlugIntegrationsRouteImport.update({
+    id: '/integrations',
+    path: '/integrations',
+    getParentRoute: () => AppWorkspacesWsSlugRoute,
+  } as any)
+const AppWorkspacesWsSlugInsightsRoute =
+  AppWorkspacesWsSlugInsightsRouteImport.update({
+    id: '/insights',
+    path: '/insights',
+    getParentRoute: () => AppWorkspacesWsSlugRoute,
+  } as any)
 const AppFormFormIdShareRoute = AppFormFormIdShareRouteImport.update({
   id: '/form/$formId/share',
   path: '/form/$formId/share',
@@ -192,6 +206,8 @@ export interface FileRoutesByFullPath {
   '/form/$formId/preview': typeof AppFormFormIdPreviewRoute
   '/form/$formId/results': typeof AppFormFormIdResultsRoute
   '/form/$formId/share': typeof AppFormFormIdShareRoute
+  '/workspaces/$wsSlug/insights': typeof AppWorkspacesWsSlugInsightsRoute
+  '/workspaces/$wsSlug/integrations': typeof AppWorkspacesWsSlugIntegrationsRoute
   '/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
   '/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
   '/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
@@ -218,6 +234,8 @@ export interface FileRoutesByTo {
   '/form/$formId/preview': typeof AppFormFormIdPreviewRoute
   '/form/$formId/results': typeof AppFormFormIdResultsRoute
   '/form/$formId/share': typeof AppFormFormIdShareRoute
+  '/workspaces/$wsSlug/insights': typeof AppWorkspacesWsSlugInsightsRoute
+  '/workspaces/$wsSlug/integrations': typeof AppWorkspacesWsSlugIntegrationsRoute
   '/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
   '/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
   '/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
@@ -247,6 +265,8 @@ export interface FileRoutesById {
   '/_app/form/$formId/preview': typeof AppFormFormIdPreviewRoute
   '/_app/form/$formId/results': typeof AppFormFormIdResultsRoute
   '/_app/form/$formId/share': typeof AppFormFormIdShareRoute
+  '/_app/workspaces/$wsSlug/insights': typeof AppWorkspacesWsSlugInsightsRoute
+  '/_app/workspaces/$wsSlug/integrations': typeof AppWorkspacesWsSlugIntegrationsRoute
   '/_app/workspaces/$wsSlug/members': typeof AppWorkspacesWsSlugMembersRoute
   '/_app/workspaces/$wsSlug/templates': typeof AppWorkspacesWsSlugTemplatesRoute
   '/_app/workspaces/$wsSlug/themes': typeof AppWorkspacesWsSlugThemesRoute
@@ -276,6 +296,8 @@ export interface FileRouteTypes {
     | '/form/$formId/preview'
     | '/form/$formId/results'
     | '/form/$formId/share'
+    | '/workspaces/$wsSlug/insights'
+    | '/workspaces/$wsSlug/integrations'
     | '/workspaces/$wsSlug/members'
     | '/workspaces/$wsSlug/templates'
     | '/workspaces/$wsSlug/themes'
@@ -302,6 +324,8 @@ export interface FileRouteTypes {
     | '/form/$formId/preview'
     | '/form/$formId/results'
     | '/form/$formId/share'
+    | '/workspaces/$wsSlug/insights'
+    | '/workspaces/$wsSlug/integrations'
     | '/workspaces/$wsSlug/members'
     | '/workspaces/$wsSlug/templates'
     | '/workspaces/$wsSlug/themes'
@@ -330,6 +354,8 @@ export interface FileRouteTypes {
     | '/_app/form/$formId/preview'
     | '/_app/form/$formId/results'
     | '/_app/form/$formId/share'
+    | '/_app/workspaces/$wsSlug/insights'
+    | '/_app/workspaces/$wsSlug/integrations'
     | '/_app/workspaces/$wsSlug/members'
     | '/_app/workspaces/$wsSlug/templates'
     | '/_app/workspaces/$wsSlug/themes'
@@ -500,6 +526,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkspacesWsSlugMembersRouteImport
       parentRoute: typeof AppWorkspacesWsSlugRoute
     }
+    '/_app/workspaces/$wsSlug/integrations': {
+      id: '/_app/workspaces/$wsSlug/integrations'
+      path: '/integrations'
+      fullPath: '/workspaces/$wsSlug/integrations'
+      preLoaderRoute: typeof AppWorkspacesWsSlugIntegrationsRouteImport
+      parentRoute: typeof AppWorkspacesWsSlugRoute
+    }
+    '/_app/workspaces/$wsSlug/insights': {
+      id: '/_app/workspaces/$wsSlug/insights'
+      path: '/insights'
+      fullPath: '/workspaces/$wsSlug/insights'
+      preLoaderRoute: typeof AppWorkspacesWsSlugInsightsRouteImport
+      parentRoute: typeof AppWorkspacesWsSlugRoute
+    }
     '/_app/form/$formId/share': {
       id: '/_app/form/$formId/share'
       path: '/form/$formId/share'
@@ -539,6 +579,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppWorkspacesWsSlugRouteChildren {
+  AppWorkspacesWsSlugInsightsRoute: typeof AppWorkspacesWsSlugInsightsRoute
+  AppWorkspacesWsSlugIntegrationsRoute: typeof AppWorkspacesWsSlugIntegrationsRoute
   AppWorkspacesWsSlugMembersRoute: typeof AppWorkspacesWsSlugMembersRoute
   AppWorkspacesWsSlugTemplatesRoute: typeof AppWorkspacesWsSlugTemplatesRoute
   AppWorkspacesWsSlugThemesRoute: typeof AppWorkspacesWsSlugThemesRoute
@@ -547,6 +589,8 @@ interface AppWorkspacesWsSlugRouteChildren {
 }
 
 const AppWorkspacesWsSlugRouteChildren: AppWorkspacesWsSlugRouteChildren = {
+  AppWorkspacesWsSlugInsightsRoute: AppWorkspacesWsSlugInsightsRoute,
+  AppWorkspacesWsSlugIntegrationsRoute: AppWorkspacesWsSlugIntegrationsRoute,
   AppWorkspacesWsSlugMembersRoute: AppWorkspacesWsSlugMembersRoute,
   AppWorkspacesWsSlugTemplatesRoute: AppWorkspacesWsSlugTemplatesRoute,
   AppWorkspacesWsSlugThemesRoute: AppWorkspacesWsSlugThemesRoute,

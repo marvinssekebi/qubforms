@@ -26,6 +26,7 @@ export function WorkspaceShell({
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const initials = session.user.name.slice(0, 1).toUpperCase();
+  const role = session.workspaces.find((w) => w.slug === wsSlug)?.role ?? "member";
 
   // Close the mobile drawer whenever the route changes.
   React.useEffect(() => setDrawerOpen(false), [location.pathname]);
@@ -72,7 +73,7 @@ export function WorkspaceShell({
         </select>
       ) : null}
 
-      <SidebarNav wsSlug={wsSlug} onNavigate={onNavigate} />
+      <SidebarNav wsSlug={wsSlug} role={role} onNavigate={onNavigate} />
 
       <div className="mt-auto space-y-1 border-t border-line pt-3">
         <Link

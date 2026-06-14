@@ -1,20 +1,27 @@
 import { Link } from "@tanstack/react-router";
+import { ROLE_RANK, type MemberRole } from "@qub/shared";
 import { SIDEBAR_NAV_ITEMS } from "./sidebar-nav-items";
 
 /**
  * The workspace nav list, shared by the desktop sidebar and the mobile drawer.
- * `onNavigate` lets the drawer close itself when a link is followed.
+ * `role` filters out admin-only items; `onNavigate` lets the drawer close
+ * itself when a link is followed.
  */
 export function SidebarNav({
   wsSlug,
+  role,
   onNavigate,
 }: {
   wsSlug: string;
+  role: MemberRole;
   onNavigate?: () => void;
 }) {
+  const items = SIDEBAR_NAV_ITEMS.filter(
+    (item) => !item.adminOnly || ROLE_RANK[role] >= ROLE_RANK.admin,
+  );
   return (
     <nav className="flex flex-col gap-1" aria-label="Workspace">
-      {SIDEBAR_NAV_ITEMS.map((item) => (
+      {items.map((item) => (
         <Link
           key={item.to}
           to={item.to}
