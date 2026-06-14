@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import {
   FIELD_REGISTRY,
   answerToText,
@@ -13,6 +13,7 @@ import {
   type ResponsesQuery,
   type SummaryDto,
   type SummaryFieldDto,
+  type WorkspaceInsightsDto,
 } from "@qub/shared";
 import { db } from "../db/client";
 import {
@@ -20,6 +21,7 @@ import {
   fields as fieldsTable,
   formVariables,
   formViewEvents,
+  forms,
   hiddenFields as hiddenFieldsTable,
   responseFieldViews,
   responses,
@@ -107,6 +109,84 @@ export async function getInsights(userId: string, formId: string): Promise<Insig
     avgDurationSeconds: Math.round(Number(agg?.avg ?? 0)),
     timeSeries: series.map((s) => ({ date: s.date, submissions: s.n })),
     funnel,
+  };
+}
+
+export async function getWorkspaceInsights(workspaceId: string): Promise<WorkspaceInsightsDto> {
+  // Non-trashed forms in this workspace.
+  const formRows = await db
+    .select({ id: forms.id, title: forms.title })
+    .from(forms)
+    .where(and(eq(forms.workspaceId, workspaceId), isNull(forms.deletedAt)));
+  const ids = formRows.map((f) => f.id);
+  const titleById = new Map(formRows.map((f) => [f.id, f.title]));
+
+  if (ids.length === 0) {
+    return {
+      totals: { views: 0, starts: 0, submissions: 0, completionRate: 0, avgDurationSeconds: 0 },
+      timeSeries: [],
+      topForms: [],
+    };
+  }
+
+  const [eventRows, [agg], series, perForm] = await Promise.all([
+    db
+      .select({ kind: formViewEvents.kind, n: sql<number>`cast(count(*) as int)` })
+      .from(formViewEvents)
+      .where(inArray(formViewEvents.formId, ids))
+      .groupBy(formViewEvents.kind),
+    db
+      .select({
+        completed: sql<number>`cast(count(*) filter (where ${responses.status} = 'completed') as int)`,
+        avg: sql<number>`coalesce(avg(${responses.durationSeconds}) filter (where ${responses.status} = 'completed'), 0)`,
+      })
+      .from(responses)
+      .where(inArray(responses.formId, ids)),
+    db
+      .select({
+        date: sql<string>`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`,
+        n: sql<number>`cast(count(*) as int)`,
+      })
+      .from(responses)
+      .where(and(inArray(responses.formId, ids), eq(responses.status, "completed")))
+      .groupBy(sql`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`)
+      .orderBy(sql`to_char(${responses.submittedAt}, 'YYYY-MM-DD')`),
+    db
+      .select({
+        formId: responses.formId,
+        completed: sql<number>`cast(count(*) filter (where ${responses.status} = 'completed') as int)`,
+        total: sql<number>`cast(count(*) as int)`,
+      })
+      .from(responses)
+      .where(inArray(responses.formId, ids))
+      .groupBy(responses.formId),
+  ]);
+
+  const events = new Map(eventRows.map((e) => [e.kind, e.n]));
+  const views = events.get("view") ?? 0;
+  const starts = events.get("start") ?? 0;
+  const submissions = agg?.completed ?? 0;
+
+  const topForms = perForm
+    .map((p) => ({
+      id: p.formId,
+      title: titleById.get(p.formId) ?? "Untitled form",
+      responses: p.completed,
+      completionRate: p.total > 0 ? Math.round((p.completed / p.total) * 100) : 0,
+    }))
+    .sort((a, b) => b.responses - a.responses)
+    .slice(0, 10);
+
+  return {
+    totals: {
+      views,
+      starts,
+      submissions,
+      completionRate: starts > 0 ? Math.round((submissions / starts) * 100) : 0,
+      avgDurationSeconds: Math.round(Number(agg?.avg ?? 0)),
+    },
+    timeSeries: series.map((s) => ({ date: s.date, submissions: s.n })),
+    topForms,
   };
 }
 
