@@ -58,6 +58,7 @@ export const forms = pgTable(
     publishedAt: timestamp("published_at", { withTimezone: true }),
     closedAt: timestamp("closed_at", { withTimezone: true }),
     closeAt: timestamp("close_at", { withTimezone: true }),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     digestLastSentAt: timestamp("digest_last_sent_at", { withTimezone: true }),
     responseLimit: integer("response_limit"),
     settings: jsonb("settings").$type<FormSettings>().notNull(),
