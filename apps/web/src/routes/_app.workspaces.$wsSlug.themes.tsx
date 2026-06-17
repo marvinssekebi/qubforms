@@ -8,6 +8,8 @@ import { ThemeEditor } from "@/features/themes/ThemeEditor";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { themeAppearanceProps, themeToCssVars } from "@/renderer/theme";
+import { ThemeArtwork } from "@/renderer/ThemeArtwork";
 
 export const Route = createFileRoute("/_app/workspaces/$wsSlug/themes")({
   component: ThemesPage,
@@ -123,15 +125,16 @@ function ThemeTile({ theme, children }: { theme: ThemeDto; children: React.React
   return (
     <div className="overflow-hidden rounded-lg border border-line">
       <div
-        className="flex h-20 flex-col items-start justify-center gap-1.5 p-3"
-        style={{ background: theme.colors.background, fontFamily: theme.fontFamily }}
+        className="relative flex h-20 flex-col items-start justify-center gap-1.5 overflow-hidden p-3"
+        style={themeToCssVars(theme)}
+        {...themeAppearanceProps(theme)}
       >
-        <span className="text-sm font-semibold" style={{ color: theme.colors.question }}>
+        <ThemeArtwork theme={theme} compact />
+        <span className="relative z-10 text-sm font-semibold" style={{ color: theme.colors.question }}>
           {theme.name}
         </span>
         <span
-          className="rounded px-2 py-0.5 text-xs"
-          style={{ background: theme.colors.button, color: theme.colors.buttonText }}
+          className="q-theme-button relative z-10 rounded px-2 py-0.5 text-xs"
         >
           Button
         </span>

@@ -20,7 +20,7 @@ export function SidebarNav({
     (item) => !item.adminOnly || ROLE_RANK[role] >= ROLE_RANK.admin,
   );
   return (
-    <nav className="flex flex-col gap-1" aria-label="Workspace">
+    <nav className="flex flex-col gap-1.5" aria-label="Workspace">
       {items.map((item) => (
         <Link
           key={item.to}
@@ -29,8 +29,8 @@ export function SidebarNav({
           activeOptions={{ exact: item.exact ?? false }}
           onClick={onNavigate}
           data-testid={`nav-${item.label.toLowerCase()}`}
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-brand-50 hover:text-ink"
-          activeProps={{ className: "bg-brand-50 text-brand-700" }}
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-black/[0.04] hover:text-ink"
+          activeProps={{ className: "bg-surface text-ink shadow-sm" }}
         >
           <item.icon className="h-4 w-4 shrink-0" />
           {item.label}

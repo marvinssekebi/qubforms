@@ -1,15 +1,32 @@
 import * as React from "react";
-import { Upload, X } from "lucide-react";
 import type { CreateThemeInput, ThemeColors, ThemeDto } from "@qub/shared";
-import { FONT_FAMILIES, FIELD_SIZES, THEME_ALIGNMENTS, contrastRatio, wcagLevel } from "@qub/shared";
+import {
+  DEFAULT_THEME_APPEARANCE,
+  FIELD_SIZES,
+  FONT_FAMILIES,
+  THEME_ALIGNMENTS,
+  THEME_ARTWORK_INTENSITIES,
+  THEME_ARTWORK_PLACEMENTS,
+  THEME_ARTWORK_STYLES,
+  THEME_BACKGROUND_STYLES,
+  THEME_BORDER_STYLES,
+  THEME_BUTTON_STYLES,
+  THEME_CHOICE_STYLES,
+  THEME_MOTION_STYLES,
+  THEME_SHADOW_STYLES,
+  THEME_SPACING_STYLES,
+  THEME_SURFACE_STYLES,
+  contrastRatio,
+  wcagLevel,
+} from "@qub/shared";
 import { THEME_PRESETS, type ThemePreset } from "./presets";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { themeToCssVars } from "@/renderer/theme";
-import { uploadFile } from "@/lib/upload";
+import { ImageUploadInput } from "@/components/ui/image-upload-input";
+import { themeAppearanceProps, themeToCssVars } from "@/renderer/theme";
 import { useCreateTheme, useUpdateTheme } from "@/features/forms/hooks";
-import { toast } from "sonner";
+import { ThemeArtwork } from "@/renderer/ThemeArtwork";
 
 const DEFAULT_DRAFT: CreateThemeInput = {
   name: "Custom theme",
@@ -26,6 +43,7 @@ const DEFAULT_DRAFT: CreateThemeInput = {
   cornerRadius: 8,
   backgroundImageUrl: null,
   backgroundBrightness: 0,
+  appearance: DEFAULT_THEME_APPEARANCE,
 };
 
 function draftFromTheme(t: ThemeDto): CreateThemeInput {
@@ -38,6 +56,7 @@ function draftFromTheme(t: ThemeDto): CreateThemeInput {
     cornerRadius: t.cornerRadius,
     backgroundImageUrl: t.backgroundImageUrl,
     backgroundBrightness: t.backgroundBrightness,
+    appearance: { ...DEFAULT_THEME_APPEARANCE, ...t.appearance },
   };
 }
 
@@ -74,7 +93,6 @@ export function ThemeEditor({
   onSaved?: (theme: ThemeDto) => void;
 }) {
   const [draft, setDraft] = React.useState<CreateThemeInput>(DEFAULT_DRAFT);
-  const [uploading, setUploading] = React.useState(false);
   const createTheme = useCreateTheme(workspaceId);
   const updateTheme = useUpdateTheme(workspaceId);
   const isEdit = !!theme;
@@ -95,22 +113,15 @@ export function ThemeEditor({
     setDraft((d) => ({ ...d, colors: { ...d.colors, [key]: value } }));
   }
   function applyPreset(preset: ThemePreset) {
-    setDraft((d) => ({ ...d, colors: { ...preset.colors }, fontFamily: preset.fontFamily }));
-  }
-
-  async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploading(true);
-    try {
-      const result = await uploadFile(file, { kind: "theme_background", authed: true });
-      set("backgroundImageUrl", result.url);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed.");
-    } finally {
-      setUploading(false);
-    }
+    setDraft((d) => ({
+      ...d,
+      fontFamily: preset.fontFamily,
+      colors: { ...preset.colors },
+      alignment: preset.alignment,
+      fieldSize: preset.fieldSize,
+      cornerRadius: preset.cornerRadius,
+      appearance: { ...preset.appearance },
+    }));
   }
 
   async function save() {
@@ -130,8 +141,8 @@ export function ThemeEditor({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={isEdit ? "Edit theme" : "New theme"} className="max-w-3xl">
-      <div className="grid gap-5 sm:grid-cols-[1fr_minmax(0,18rem)]">
+    <Modal open={open} onClose={onClose} title={isEdit ? "Edit theme" : "New theme"} className="max-w-5xl">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)]">
         {/* Controls */}
         <div className="space-y-4">
           <label className="block space-y-1.5">
@@ -140,27 +151,15 @@ export function ThemeEditor({
           </label>
 
           <div className="space-y-1.5">
-            <span className="text-sm font-medium text-ink">Start from a palette</span>
-            <div className="flex flex-wrap gap-2">
+            <span className="text-sm font-medium text-ink">Choose a visual direction</span>
+            <div className="grid grid-cols-2 gap-2">
               {THEME_PRESETS.map((preset) => (
-                <button
+                <PresetCard
                   key={preset.name}
-                  type="button"
+                  preset={preset}
+                  workspaceId={workspaceId}
                   onClick={() => applyPreset(preset)}
-                  title={preset.name}
-                  className="flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 hover:bg-canvas"
-                >
-                  <span className="flex">
-                    {(["background", "question", "answer", "button"] as const).map((k) => (
-                      <span
-                        key={k}
-                        className="h-4 w-4 rounded-sm border border-line"
-                        style={{ background: preset.colors[k] }}
-                      />
-                    ))}
-                  </span>
-                  <span className="text-xs text-ink">{preset.name}</span>
-                </button>
+                />
               ))}
             </div>
           </div>
@@ -219,6 +218,31 @@ export function ThemeEditor({
             onChange={(v) => set("fieldSize", v)}
           />
 
+          <div className="rounded-xl border border-line bg-canvas/60 p-3">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Visual character</p>
+            <div className="space-y-4">
+              <ArtworkPicker
+                theme={previewTheme}
+                value={draft.appearance.artworkStyle}
+                onChange={(v) => set("appearance", { ...draft.appearance, artworkStyle: v })}
+              />
+              {draft.appearance.artworkStyle !== "none" ? (
+                <>
+                  <Segmented label="Artwork placement" options={THEME_ARTWORK_PLACEMENTS} value={draft.appearance.artworkPlacement} onChange={(v) => set("appearance", { ...draft.appearance, artworkPlacement: v })} />
+                  <Segmented label="Artwork intensity" options={THEME_ARTWORK_INTENSITIES} value={draft.appearance.artworkIntensity} onChange={(v) => set("appearance", { ...draft.appearance, artworkIntensity: v })} />
+                </>
+              ) : null}
+              <Segmented label="Background" options={THEME_BACKGROUND_STYLES} value={draft.appearance.backgroundStyle} onChange={(v) => set("appearance", { ...draft.appearance, backgroundStyle: v })} />
+              <Segmented label="Content surface" options={THEME_SURFACE_STYLES} value={draft.appearance.surfaceStyle} onChange={(v) => set("appearance", { ...draft.appearance, surfaceStyle: v })} />
+              <Segmented label="Choices" options={THEME_CHOICE_STYLES} value={draft.appearance.choiceStyle} onChange={(v) => set("appearance", { ...draft.appearance, choiceStyle: v })} />
+              <Segmented label="Buttons" options={THEME_BUTTON_STYLES} value={draft.appearance.buttonStyle} onChange={(v) => set("appearance", { ...draft.appearance, buttonStyle: v })} />
+              <Segmented label="Borders" options={THEME_BORDER_STYLES} value={draft.appearance.borderStyle} onChange={(v) => set("appearance", { ...draft.appearance, borderStyle: v })} />
+              <Segmented label="Shadows" options={THEME_SHADOW_STYLES} value={draft.appearance.shadowStyle} onChange={(v) => set("appearance", { ...draft.appearance, shadowStyle: v })} />
+              <Segmented label="Spacing" options={THEME_SPACING_STYLES} value={draft.appearance.spacing} onChange={(v) => set("appearance", { ...draft.appearance, spacing: v })} />
+              <Segmented label="Motion" options={THEME_MOTION_STYLES} value={draft.appearance.motion} onChange={(v) => set("appearance", { ...draft.appearance, motion: v })} />
+            </div>
+          </div>
+
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-ink">Corner radius: {draft.cornerRadius}px</span>
             <input
@@ -233,22 +257,11 @@ export function ThemeEditor({
 
           <div className="space-y-1.5">
             <span className="text-sm font-medium text-ink">Background image</span>
-            <div className="flex items-center gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-canvas">
-                <Upload className="h-4 w-4" />
-                {uploading ? "Uploading…" : draft.backgroundImageUrl ? "Replace" : "Upload"}
-                <input type="file" accept="image/*" onChange={onUpload} className="hidden" />
-              </label>
-              {draft.backgroundImageUrl ? (
-                <button
-                  type="button"
-                  onClick={() => set("backgroundImageUrl", null)}
-                  className="inline-flex items-center gap-1 text-sm text-muted hover:text-red-600"
-                >
-                  <X className="h-4 w-4" /> Remove
-                </button>
-              ) : null}
-            </div>
+            <ImageUploadInput
+              value={draft.backgroundImageUrl ?? null}
+              kind="theme_background"
+              onChange={(url) => set("backgroundImageUrl", url)}
+            />
             {draft.backgroundImageUrl ? (
               <label className="block space-y-1 pt-1">
                 <span className="text-xs text-muted">Brightness: {draft.backgroundBrightness}</span>
@@ -270,19 +283,22 @@ export function ThemeEditor({
           <span className="text-xs font-medium uppercase tracking-wide text-muted">Preview</span>
           <div
             className={
-              "flex min-h-[16rem] flex-col gap-3 overflow-hidden rounded-card border border-line p-5 " +
+              "relative flex min-h-[16rem] flex-col gap-3 overflow-hidden rounded-card border border-line p-5 " +
               (draft.alignment === "center" ? "items-center text-center" : "items-start text-left")
             }
             style={themeToCssVars(previewTheme)}
+            {...themeAppearanceProps(previewTheme)}
           >
+            <ThemeArtwork theme={previewTheme} />
             {/* progress bar */}
             <div className="h-1 w-full overflow-hidden rounded-full" style={{ background: "color-mix(in srgb, var(--q-answer) 25%, transparent)" }}>
               <div className="h-full w-1/3 rounded-full" style={{ background: "var(--q-answer)" }} />
             </div>
+            <div className="q-theme-surface w-full">
             <p className="text-lg font-semibold" style={{ color: "var(--q-question)" }}>
               How did we do?
             </p>
-            <div className="flex w-full flex-col gap-2">
+            <div className="mt-3 flex w-full flex-col gap-2">
               {[
                 { letter: "A", label: "Loved it", selected: true },
                 { letter: "B", label: "It was fine", selected: false },
@@ -290,12 +306,7 @@ export function ThemeEditor({
               ].map((opt) => (
                 <div
                   key={opt.letter}
-                  className="flex items-center gap-2 rounded-[var(--q-radius)] border-2 px-3 py-2 text-sm"
-                  style={{
-                    borderColor: opt.selected ? "var(--q-answer)" : "color-mix(in srgb, var(--q-answer) 30%, transparent)",
-                    background: opt.selected ? "color-mix(in srgb, var(--q-answer) 12%, transparent)" : "transparent",
-                    color: "var(--q-question)",
-                  }}
+                  className={`q-theme-choice flex items-center gap-2 rounded-[var(--q-radius)] px-3 py-2 text-sm ${opt.selected ? "q-theme-choice-selected" : ""}`}
                 >
                   <span
                     className="flex h-5 w-5 items-center justify-center rounded border text-[10px] font-semibold"
@@ -309,11 +320,11 @@ export function ThemeEditor({
             </div>
             <button
               type="button"
-              className="rounded-[var(--q-radius)] px-4 py-2 text-sm font-semibold"
-              style={{ background: "var(--q-button)", color: "var(--q-button-text)" }}
+              className="q-theme-button mt-3 rounded-[var(--q-radius)] px-4 py-2 text-sm font-semibold"
             >
               OK
             </button>
+            </div>
           </div>
         </div>
       </div>
@@ -383,14 +394,14 @@ function Segmented<T extends string>({
   return (
     <div className="space-y-1.5">
       <span className="text-sm font-medium text-ink">{label}</span>
-      <div className="flex rounded-lg border border-line p-0.5 text-sm">
+      <div className="flex flex-wrap rounded-lg border border-line p-0.5 text-sm">
         {options.map((opt) => (
           <button
             key={opt}
             type="button"
             onClick={() => onChange(opt)}
             className={
-              "flex-1 rounded-md px-3 py-1.5 font-medium capitalize " +
+              "min-w-[5.25rem] flex-1 rounded-md px-2 py-1.5 font-medium capitalize " +
               (value === opt ? "bg-ink text-white" : "text-muted hover:text-ink")
             }
           >
@@ -399,5 +410,104 @@ function Segmented<T extends string>({
         ))}
       </div>
     </div>
+  );
+}
+
+function ArtworkPicker({
+  theme,
+  value,
+  onChange,
+}: {
+  theme: ThemeDto;
+  value: CreateThemeInput["appearance"]["artworkStyle"];
+  onChange: (value: CreateThemeInput["appearance"]["artworkStyle"]) => void;
+}) {
+  const labels: Record<CreateThemeInput["appearance"]["artworkStyle"], string> = {
+    none: "None",
+    "line-orb": "Line orb",
+    landscape: "Landscape",
+    organic: "Organic",
+    botanical: "Botanical",
+    constellation: "Constellation",
+  };
+  return (
+    <div className="space-y-1.5">
+      <span className="text-sm font-medium text-ink">Decorative artwork</span>
+      <div className="grid grid-cols-3 gap-2">
+        {THEME_ARTWORK_STYLES.map((style) => {
+          const sample: ThemeDto = {
+            ...theme,
+            appearance: {
+              ...theme.appearance,
+              artworkStyle: style,
+              artworkPlacement: "full",
+              artworkIntensity: "bold",
+            },
+          };
+          return (
+            <button
+              key={style}
+              type="button"
+              onClick={() => onChange(style)}
+              className={`overflow-hidden rounded-lg border text-left ${
+                value === style ? "border-ink ring-1 ring-ink" : "border-line hover:border-ink/30"
+              }`}
+            >
+              <span
+                className="relative block h-16 overflow-hidden"
+                style={themeToCssVars(sample)}
+                {...themeAppearanceProps(sample)}
+              >
+                <ThemeArtwork theme={sample} compact />
+                {style === "none" ? (
+                  <span className="absolute inset-0 grid place-items-center text-lg text-muted/50">-</span>
+                ) : null}
+              </span>
+              <span className="block truncate bg-white px-2 py-1 text-[10px] font-medium text-ink">
+                {labels[style]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PresetCard({
+  preset,
+  workspaceId,
+  onClick,
+}: {
+  preset: ThemePreset;
+  workspaceId: string;
+  onClick: () => void;
+}) {
+  const sample: ThemeDto = {
+    id: `preset-${preset.name}`,
+    workspaceId,
+    backgroundImageUrl: null,
+    backgroundBrightness: 0,
+    ...preset,
+  };
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={preset.name}
+      className="group min-w-0 overflow-hidden rounded-xl border border-line text-left hover:border-ink/25 hover:bg-canvas"
+    >
+      <span
+        className="relative block h-20 overflow-hidden"
+        style={themeToCssVars(sample)}
+        {...themeAppearanceProps(sample)}
+      >
+        <ThemeArtwork theme={sample} compact />
+        <span className="absolute inset-x-3 bottom-2 z-10 truncate text-xs font-semibold" style={{ color: preset.colors.question }}>
+          {preset.name}
+        </span>
+      </span>
+      <span className="block px-2 py-1.5 text-[10px] leading-4 text-muted">{preset.description}</span>
+    </button>
   );
 }

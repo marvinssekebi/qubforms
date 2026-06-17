@@ -14,6 +14,7 @@ import { FormHeader } from "@/features/forms/FormHeader";
 import { FullPageSpinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ImageUploadInput } from "@/components/ui/image-upload-input";
 
 export const Route = createFileRoute("/_app/form/$formId/share")({
   component: SharePage,
@@ -244,14 +245,12 @@ function MetaSection({ form }: { form: FormDetailDto }) {
             className="w-full resize-none rounded-lg border border-line bg-surface px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
           />
         </Labeled>
-        <Labeled label="Image URL">
-          <Input
-            defaultValue={s.metaImageUrl ?? ""}
-            placeholder="https://…"
-            onBlur={(e) =>
-              update.mutate({ settings: { metaImageUrl: e.target.value.trim() || null } })
-            }
-            className="h-9"
+        <Labeled label="Image">
+          <ImageUploadInput
+            value={s.metaImageUrl ?? null}
+            preview
+            allowUrl
+            onChange={(url) => update.mutate({ settings: { metaImageUrl: url } })}
           />
         </Labeled>
       </div>

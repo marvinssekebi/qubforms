@@ -2,9 +2,10 @@ import * as React from "react";
 import { Monitor, Smartphone } from "lucide-react";
 import type { AnswerValue, FormDetailDto } from "@qub/shared";
 import { cn } from "@/lib/cn";
-import { themeToCssVars, ALIGN_CLASS } from "@/renderer/theme";
+import { themeAppearanceProps, themeToCssVars, ALIGN_CLASS } from "@/renderer/theme";
 import { QuestionView } from "@/renderer/QuestionView";
 import { PoweredByBadge } from "@/components/brand/PoweredByBadge";
+import { ThemeArtwork } from "@/renderer/ThemeArtwork";
 import type { Selection } from "./FieldList";
 
 export function CenterPreview({
@@ -25,7 +26,7 @@ export function CenterPreview({
 
   return (
     <div className="flex h-full flex-col bg-canvas">
-      <div className="flex justify-center gap-1 border-b border-line bg-surface py-1.5">
+      <div className="flex justify-center gap-1 border-b border-line bg-surface py-2">
         <DeviceButton active={device === "desktop"} onClick={() => setDevice("desktop")}>
           <Monitor className="h-4 w-4" />
         </DeviceButton>
@@ -34,39 +35,43 @@ export function CenterPreview({
         </DeviceButton>
       </div>
 
-      <div className="flex flex-1 items-center justify-center overflow-auto p-6">
+      <div className="flex flex-1 items-center justify-center overflow-auto p-5 xl:p-8">
         <div
           className={cn(
-            "relative flex min-h-[420px] w-full items-center justify-center overflow-hidden rounded-xl border border-line p-10 shadow-sm transition-all",
+            "relative flex min-h-[420px] w-full items-center justify-center overflow-hidden rounded-2xl border border-line p-8 shadow-pop transition-all xl:p-12",
             device === "mobile" ? "max-w-sm" : "max-w-3xl",
           )}
           style={themeToCssVars(theme)}
+          {...themeAppearanceProps(theme)}
         >
-          {selection.kind === "welcome" ? (
-            <ScreenPreview
-              align={theme.alignment}
-              title={form.welcomeScreen?.title || "Welcome!"}
-              description={form.welcomeScreen?.description}
-              buttonText={form.welcomeScreen?.buttonText || "Start"}
-            />
-          ) : selection.kind === "ending" ? (
-            <ScreenPreview
-              align={theme.alignment}
-              title={form.endings.find((e) => e.id === selection.id)?.title || "Thank you!"}
-              description={form.endings.find((e) => e.id === selection.id)?.description}
-              buttonText={form.endings.find((e) => e.id === selection.id)?.buttonText || "Create your own"}
-            />
-          ) : field ? (
-            <QuestionView
-              field={field}
-              index={fieldIndex}
-              theme={theme}
-              value={values[field.id] ?? null}
-              onChange={(v) => setValues((prev) => ({ ...prev, [field.id]: v }))}
-            />
-          ) : (
-            <p className="opacity-50">Select a question to preview it.</p>
-          )}
+          <ThemeArtwork theme={theme} />
+          <div className="q-theme-surface w-full">
+            {selection.kind === "welcome" ? (
+              <ScreenPreview
+                align={theme.alignment}
+                title={form.welcomeScreen?.title || "Welcome!"}
+                description={form.welcomeScreen?.description}
+                buttonText={form.welcomeScreen?.buttonText || "Start"}
+              />
+            ) : selection.kind === "ending" ? (
+              <ScreenPreview
+                align={theme.alignment}
+                title={form.endings.find((e) => e.id === selection.id)?.title || "Thank you!"}
+                description={form.endings.find((e) => e.id === selection.id)?.description}
+                buttonText={form.endings.find((e) => e.id === selection.id)?.buttonText || "Create your own"}
+              />
+            ) : field ? (
+              <QuestionView
+                field={field}
+                index={fieldIndex}
+                theme={theme}
+                value={values[field.id] ?? null}
+                onChange={(v) => setValues((prev) => ({ ...prev, [field.id]: v }))}
+              />
+            ) : (
+              <p className="opacity-50">Select a question to preview it.</p>
+            )}
+          </div>
 
           <div className="absolute bottom-3 right-3">
             <PoweredByBadge show={form.settings.showQubFormsBranding} />
@@ -100,8 +105,7 @@ function ScreenPreview({
       ) : null}
       <button
         type="button"
-        className="self-start rounded-[var(--q-radius)] px-6 py-2.5 font-semibold"
-        style={{ background: "var(--q-button)", color: "var(--q-button-text)" }}
+        className="q-theme-button self-start rounded-[var(--q-radius)] px-6 py-2.5 font-semibold"
       >
         {buttonText}
       </button>
@@ -122,7 +126,7 @@ function DeviceButton({
     <button
       type="button"
       onClick={onClick}
-      className={cn("rounded p-1.5", active ? "bg-brand-50 text-brand" : "text-muted hover:bg-canvas")}
+      className={cn("rounded-lg p-2", active ? "bg-ink text-white shadow-sm" : "text-muted hover:bg-black/[0.055]")}
     >
       {children}
     </button>

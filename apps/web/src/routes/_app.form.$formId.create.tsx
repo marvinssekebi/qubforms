@@ -1,9 +1,10 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Copy, Trash2 } from "lucide-react";
+import { Copy, Eye, List, SlidersHorizontal, Trash2 } from "lucide-react";
 import type { FieldType } from "@qub/shared";
 import { FullPageSpinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import {
   useCreateEnding,
   useCreateField,
@@ -50,6 +51,7 @@ function BuilderPage() {
   const [designOpen, setDesignOpen] = React.useState(false);
   const [varsOpen, setVarsOpen] = React.useState(false);
   const [panelTab, setPanelTab] = React.useState<"question" | "logic">("question");
+  const [mobilePane, setMobilePane] = React.useState<"content" | "edit" | "preview">("content");
 
   const workspaceId = form?.workspaceId;
 
@@ -125,25 +127,40 @@ function BuilderPage() {
         isPublishing={publishForm.isPending}
       />
 
-      <div className="grid min-h-0 flex-1 grid-rows-[180px_minmax(0,1fr)] overflow-hidden lg:grid-cols-[260px_minmax(0,1fr)_320px] lg:grid-rows-1">
-        <aside className="overflow-hidden border-b border-line bg-surface lg:border-b-0 lg:border-r">
+      <div className="grid grid-cols-3 border-b border-black/10 bg-white p-1.5 lg:hidden">
+        <MobilePaneButton active={mobilePane === "content"} onClick={() => setMobilePane("content")} icon={<List className="h-4 w-4" />}>
+          Content
+        </MobilePaneButton>
+        <MobilePaneButton active={mobilePane === "edit"} onClick={() => setMobilePane("edit")} icon={<SlidersHorizontal className="h-4 w-4" />}>
+          Edit
+        </MobilePaneButton>
+        <MobilePaneButton active={mobilePane === "preview"} onClick={() => setMobilePane("preview")} icon={<Eye className="h-4 w-4" />}>
+          Preview
+        </MobilePaneButton>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-hidden lg:grid lg:grid-cols-[272px_minmax(0,1fr)_336px]">
+        <aside className={cn("h-full overflow-hidden bg-[#f7f7f5] lg:block lg:border-r lg:border-black/10", mobilePane === "content" ? "block" : "hidden")}>
           <FieldList
             fields={form.fields}
             endings={form.endings}
             hasWelcome={!!form.welcomeScreen}
             selection={selection}
-            onSelect={setSelection}
+            onSelect={(next) => {
+              setSelection(next);
+              setMobilePane("edit");
+            }}
             onAdd={() => setAddOpen(true)}
             onAddEnding={addEnding}
             onReorder={(fieldId, afterFieldId) => reorderField.mutate({ fieldId, afterFieldId })}
           />
         </aside>
 
-        <div className="hidden min-w-0 lg:block">
+        <div className={cn("h-full min-w-0 lg:block", mobilePane === "preview" ? "block" : "hidden")}>
           <CenterPreview form={form} selection={selection} />
         </div>
 
-        <aside className="min-w-0 overflow-y-auto bg-surface p-4 lg:border-l lg:border-line">
+        <aside className={cn("h-full min-w-0 overflow-y-auto bg-white p-4 sm:p-5 lg:block lg:border-l lg:border-black/10", mobilePane === "edit" ? "block" : "hidden")}>
           {selection.kind === "welcome" ? (
             <WelcomeSettings
               welcome={form.welcomeScreen}
@@ -155,7 +172,7 @@ function BuilderPage() {
             />
           ) : selectedField ? (
             <div className="space-y-5">
-              <div className="flex rounded-lg border border-line p-0.5 text-sm">
+              <div className="flex rounded-xl bg-canvas p-1 text-sm">
                 {(["question", "logic"] as const).map((tab) => (
                   <button
                     key={tab}
@@ -163,7 +180,7 @@ function BuilderPage() {
                     onClick={() => setPanelTab(tab)}
                     className={
                       "flex-1 rounded-md px-3 py-1.5 font-medium capitalize " +
-                      (panelTab === tab ? "bg-ink text-white" : "text-muted hover:text-ink")
+                      (panelTab === tab ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink")
                     }
                   >
                     {tab}
@@ -255,5 +272,31 @@ function BuilderPage() {
         />
       ) : null}
     </div>
+  );
+}
+
+function MobilePaneButton({
+  active,
+  onClick,
+  icon,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 text-xs font-semibold transition-colors sm:text-sm",
+        active ? "bg-ink text-white shadow-sm" : "text-muted hover:bg-black/[0.055] hover:text-ink",
+      )}
+    >
+      {icon}
+      {children}
+    </button>
   );
 }

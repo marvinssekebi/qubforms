@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 /*
@@ -6,30 +6,49 @@
  * These map to utilities like `bg-brand`, `text-brand-fg`, `rounded-card`, etc.
  */
 @theme {
-  --color-brand-50: #e9f7f7;
-  --color-brand-100: #d2eeee;
-  --color-brand-200: #a8dddd;
-  --color-brand-400: #27a0a7;
-  --color-brand-500: #008995;
-  --color-brand: #007782;
-  --color-brand-600: #007782;
-  --color-brand-700: #005f68;
+  /* Brand — violet ramp (unchanged names, lightly warmed) */
+  --color-brand-50: #f3f0ff;
+  --color-brand-100: #e9e3ff;
+  --color-brand-200: #d6ccff;
+  --color-brand-400: #8b7bf0;
+  --color-brand-500: #7967e8;
+  --color-brand: #6d5ce0;
+  --color-brand-600: #5b49cf;
+  --color-brand-700: #4736ad;
   --color-brand-fg: #ffffff;
+  --color-brand-soft: #efeafd;
 
-  --color-ink: #1a1c1c;
-  --color-muted: #5d6262;
+  /* Neutrals / surfaces — warm paper */
+  --color-ink: #2b2620;
+  --color-muted: #8a8278;
   --color-surface: #ffffff;
-  --color-canvas: #fbf9f9;
-  --color-line: #dde2e1;
+  --color-canvas: #faf8f4;
+  --color-line: #ece8e1;
 
-  --font-sans: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  /* Semantic (new) */
+  --color-success: #3f9b62;
+  --color-success-soft: #e7f6ec;
+  --color-warning: #c98a2b;
+  --color-warning-soft: #f8efdd;
+  --color-danger: #d2553f;
+  --color-danger-soft: #fbe9e4;
 
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-card: 4px;
+  /* Type */
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius (unchanged) */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-card: 14px;
+
+  /* Shadow scale (new) — soft, warm-tinted */
+  --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.06);
+  --shadow-card: 0 4px 16px -10px rgba(60, 40, 20, 0.30);
+  --shadow-pop: 0 12px 34px -16px rgba(60, 40, 20, 0.40);
 }
 
 :root {
@@ -40,13 +59,16 @@ html,
 body,
 #root {
   height: 100%;
+  min-width: 320px;
 }
 
 body {
   margin: 0;
+  overflow-x: hidden;
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -74,7 +96,204 @@ textarea {
     background-color 300ms ease,
     border-color 300ms ease,
     box-shadow 300ms ease,
-    transform 300ms ease;
+    transform 200ms ease;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+[data-background-style] {
+  background-color: var(--q-background);
+  background-image: var(--q-background-image);
+  background-position: center;
+  background-size: cover;
+}
+
+[data-background-style="gradient"] {
+  background-image:
+    var(--q-background-image),
+    linear-gradient(145deg, color-mix(in srgb, var(--q-answer) 28%, var(--q-background)), var(--q-background) 58%, color-mix(in srgb, var(--q-button) 20%, var(--q-background)));
+}
+
+[data-background-style="mesh"] {
+  background-image:
+    var(--q-background-image),
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--q-answer) 38%, transparent), transparent 36%),
+    radial-gradient(circle at 85% 75%, color-mix(in srgb, var(--q-button) 32%, transparent), transparent 38%),
+    radial-gradient(circle at 60% 5%, color-mix(in srgb, white 35%, transparent), transparent 32%);
+}
+
+[data-background-style="grid"] {
+  background-image:
+    var(--q-background-image),
+    linear-gradient(color-mix(in srgb, var(--q-answer) 15%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--q-answer) 15%, transparent) 1px, transparent 1px);
+  background-size: cover, 28px 28px, 28px 28px;
+}
+
+[data-background-style="spotlight"] {
+  background-image:
+    var(--q-background-image),
+    radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--q-answer) 24%, var(--q-background)), var(--q-background) 58%);
+}
+
+.q-theme-surface {
+  position: relative;
+  z-index: 2;
+  margin-inline: auto;
+  max-width: 48rem;
+  padding: calc(1.25rem * var(--q-spacing));
+}
+
+.q-theme-artwork {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  width: min(58vw, 42rem);
+  aspect-ratio: 1;
+  opacity: 0.58;
+  transform-origin: center;
+}
+
+.q-theme-artwork svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.q-theme-artwork[data-artwork-intensity="subtle"] {
+  opacity: 0.24;
+}
+
+.q-theme-artwork[data-artwork-intensity="bold"] {
+  opacity: 0.9;
+}
+
+.q-theme-artwork[data-artwork-placement="top-left"] {
+  left: -7%;
+  top: -10%;
+}
+
+.q-theme-artwork[data-artwork-placement="top-right"] {
+  right: -7%;
+  top: -10%;
+}
+
+.q-theme-artwork[data-artwork-placement="bottom-left"] {
+  bottom: -12%;
+  left: -7%;
+}
+
+.q-theme-artwork[data-artwork-placement="bottom-right"] {
+  bottom: -12%;
+  right: -7%;
+}
+
+.q-theme-artwork[data-artwork-placement="full"],
+.q-theme-artwork[data-artwork-style="landscape"],
+.q-theme-artwork[data-artwork-style="organic"],
+.q-theme-artwork[data-artwork-style="botanical"],
+.q-theme-artwork[data-artwork-style="constellation"] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.q-theme-artwork[data-artwork-placement="bottom-left"]:not([data-artwork-style="landscape"], [data-artwork-style="organic"], [data-artwork-style="botanical"], [data-artwork-style="constellation"]) {
+  transform: rotate(180deg);
+}
+
+.q-theme-artwork[data-artwork-placement="bottom-right"]:not([data-artwork-style="landscape"], [data-artwork-style="organic"], [data-artwork-style="botanical"], [data-artwork-style="constellation"]) {
+  transform: scaleX(-1) rotate(180deg);
+}
+
+.q-theme-artwork[data-artwork-placement="top-left"]:not([data-artwork-style="landscape"], [data-artwork-style="organic"], [data-artwork-style="botanical"], [data-artwork-style="constellation"]) {
+  transform: scaleX(-1);
+}
+
+.q-theme-artwork[data-compact] {
+  width: 8rem;
+  opacity: 0.72;
+}
+
+.q-theme-artwork[data-compact][data-artwork-placement="full"],
+.q-theme-artwork[data-compact][data-artwork-style="landscape"],
+.q-theme-artwork[data-compact][data-artwork-style="organic"],
+.q-theme-artwork[data-compact][data-artwork-style="botanical"],
+.q-theme-artwork[data-compact][data-artwork-style="constellation"] {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .q-theme-artwork {
+    width: min(86vw, 28rem);
+    opacity: 0.42;
+  }
+
+  .q-theme-artwork[data-artwork-intensity="subtle"] {
+    opacity: 0.18;
+  }
+
+  .q-theme-artwork[data-artwork-intensity="bold"] {
+    opacity: 0.7;
+  }
+}
+
+[data-surface-style="card"] .q-theme-surface,
+[data-surface-style="glass"] .q-theme-surface {
+  border: var(--q-border-width) solid color-mix(in srgb, var(--q-question) 18%, transparent);
+  border-radius: calc(var(--q-radius) + 10px);
+  background: var(--q-surface-bg);
+  box-shadow: var(--q-shadow);
+}
+
+[data-surface-style="glass"] .q-theme-surface {
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.q-theme-button {
+  border: var(--q-button-border);
+  background: var(--q-button-bg);
+  color: var(--q-button-color);
+  box-shadow: var(--q-shadow);
+}
+
+.q-theme-choice {
+  border: var(--q-choice-border);
+  background: var(--q-choice-bg);
+  color: var(--q-choice-color);
+  box-shadow: var(--q-shadow);
+}
+
+.q-theme-choice-selected {
+  outline: var(--q-border-width) solid var(--q-answer);
+  outline-offset: 2px;
+}
+
+[data-choice-style="minimal"] .q-theme-choice {
+  border-radius: 0;
+  border-bottom: var(--q-border-width) solid color-mix(in srgb, var(--q-answer) 55%, transparent);
+}
+
+[data-motion-style="playful"] .q-theme-button:hover,
+[data-motion-style="playful"] .q-theme-choice:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+}
+
+[data-motion-style="subtle"] .q-theme-button:hover,
+[data-motion-style="subtle"] .q-theme-choice:hover {
+  transform: translateY(-1px);
+}
+
+:focus-visible {
+  outline-color: var(--color-brand);
+  outline-offset: 3px;
 }
 
 /* Respect reduced-motion globally (spec §5.2 a11y). */

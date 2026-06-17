@@ -65,10 +65,10 @@ function DashboardPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-6">
+      <div className="flex flex-col items-stretch justify-between gap-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-semibold text-brand">Your workspace</p>
-          <h1 className="mt-1 text-4xl font-semibold tracking-[-0.045em] text-ink sm:text-5xl">
+          <p className="text-sm font-semibold text-muted">Your workspace</p>
+          <h1 className="mt-2 break-words font-display text-4xl font-bold tracking-[-0.02em] text-ink sm:text-5xl">
             {workspace.name}
           </h1>
           <p className="mt-3 text-sm text-muted">
@@ -80,18 +80,18 @@ function DashboardPage() {
         </Button>
       </div>
 
-      <div className="mt-10 flex flex-wrap items-center gap-3 border-b border-line pb-5">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-black/10 pb-5 sm:mt-10 sm:flex sm:flex-wrap sm:items-center">
         <Input
           placeholder="Search forms…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full sm:max-w-xs"
+          className="col-span-2 w-full sm:col-span-1 sm:max-w-xs"
         />
         <select
           aria-label="Sort by"
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
-          className="h-11 flex-1 rounded-xl border border-line bg-surface px-3 text-sm sm:flex-none"
+          className="h-11 min-w-0 rounded-xl border border-line bg-surface px-3 text-sm sm:flex-none"
         >
           <option value="updated">Last updated</option>
           <option value="name">Name</option>
@@ -163,7 +163,7 @@ function DashboardPage() {
 function EmptyState({ onCreate, hasForms }: { onCreate: () => void; hasForms: boolean }) {
   return (
     <div className="mt-10 rounded-card border border-dashed border-line bg-surface/70 px-5 py-12 text-center sm:p-16">
-      <h2 className="text-2xl font-semibold tracking-[-0.03em] text-ink">
+      <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink">
         {hasForms ? "No forms match your search" : "No forms yet"}
       </h2>
       <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
@@ -196,20 +196,20 @@ function FormCard({
   const [menu, setMenu] = React.useState(false);
   return (
     <div
-      className={`group relative rounded-card border border-line bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-xl ${
+      className={`group relative rounded-card border border-line bg-surface p-5 shadow-card transition-all hover:-translate-y-1 hover:border-ink/15 hover:shadow-pop ${
         menu ? "z-30" : ""
       } ${
-        view === "list" ? "flex min-h-0 items-start justify-between gap-3 sm:items-center" : "min-h-44"
+        view === "list" ? "flex min-h-0 items-start justify-between gap-3 sm:items-center" : "min-h-40 sm:min-h-44"
       }`}
     >
       <button type="button" onClick={onOpen} className="block min-w-0 flex-1 text-left">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold tracking-[-0.025em] text-ink">{form.title}</h3>
+          <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-ink">{form.title}</h3>
           {form.hasUnpublishedChanges ? (
-            <span className="h-2 w-2 rounded-full bg-amber-500" title="Unpublished changes" />
+            <span className="h-2 w-2 rounded-full bg-warning" title="Unpublished changes" />
           ) : null}
         </div>
-        <div className={`${view === "list" ? "mt-3 sm:mt-2" : "mt-12"} flex flex-wrap items-center gap-3 text-xs text-muted`}>
+        <div className={`${view === "list" ? "mt-3 sm:mt-2" : "mt-9 sm:mt-12"} flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted`}>
           <StatusBadge status={form.status} />
           <span>{form.responseCount} responses</span>
           <span>{form.completionRate}% completion</span>

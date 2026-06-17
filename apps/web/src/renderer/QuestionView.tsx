@@ -38,9 +38,9 @@ export function QuestionView({
     field.description && recall ? resolveRecall(field.description, recall) : field.description;
 
   return (
-    <div className={cn("mx-auto flex w-full max-w-2xl flex-col gap-6", ALIGN_CLASS[theme.alignment])}>
+    <div className={cn("mx-auto flex w-full max-w-2xl flex-col gap-5 sm:gap-7", ALIGN_CLASS[theme.alignment])}>
       <div className="w-full">
-        <div className="mb-2 flex items-center gap-2 text-sm" style={{ color: "var(--q-answer)" }}>
+        <div className="mb-3 flex items-center gap-2 text-sm font-medium" style={{ color: "var(--q-answer)" }}>
           {meta.collectsAnswer ? (
             <>
               <span>{index + 1}</span>
@@ -48,12 +48,12 @@ export function QuestionView({
             </>
           ) : null}
         </div>
-        <h2 className="text-3xl font-semibold leading-[1.16] tracking-[-0.035em] sm:text-4xl" style={{ color: "var(--q-question)" }}>
+        <h2 className="text-[1.75rem] font-medium leading-[1.18] tracking-[-0.035em] sm:text-[2.6rem]" style={{ color: "var(--q-question)" }}>
           {title || <span className="opacity-40">Your question here…</span>}
           {field.required ? <span style={{ color: "var(--q-answer)" }}> *</span> : null}
         </h2>
         {description ? (
-          <p className="mt-2 text-lg opacity-70" style={{ color: "var(--q-question)" }}>
+          <p className="mt-3 text-base leading-6 opacity-65 sm:text-lg sm:leading-7" style={{ color: "var(--q-question)" }}>
             {description}
           </p>
         ) : null}
@@ -66,18 +66,17 @@ export function QuestionView({
       ) : null}
 
       {showSubmit ? (
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="mt-1 flex flex-wrap items-center gap-3 sm:mt-2">
           <button
             type="button"
             onClick={onSubmit}
-            className="rounded-[var(--q-radius)] px-6 py-3 font-semibold shadow-sm hover:-translate-y-0.5 hover:shadow-md"
-            style={{ background: "var(--q-button)", color: "var(--q-button-text)" }}
+            className="q-theme-button min-h-12 rounded-[var(--q-radius)] px-6 py-3 font-semibold transition active:translate-y-0"
           >
             {isStatement || isGroup
               ? field.properties.buttonText ?? "Continue"
               : "OK"}
           </button>
-          <span className="flex items-center gap-1 text-sm opacity-60" style={{ color: "var(--q-question)" }}>
+          <span className="hidden items-center gap-1 text-sm opacity-60 sm:flex" style={{ color: "var(--q-question)" }}>
             press <strong>Enter</strong> <CornerDownLeft className="h-3.5 w-3.5" />
           </span>
         </div>

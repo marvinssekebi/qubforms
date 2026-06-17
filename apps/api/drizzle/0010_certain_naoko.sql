@@ -1,0 +1,1 @@
+ALTER TABLE "themes" ADD COLUMN "appearance" jsonb DEFAULT '{"backgroundStyle":"solid","surfaceStyle":"open","choiceStyle":"outline","buttonStyle":"solid","borderStyle":"thin","shadowStyle":"none","spacing":"balanced","motion":"subtle"}'::jsonb NOT NULL;

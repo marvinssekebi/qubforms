@@ -21,8 +21,8 @@ export function AuthShell({
         <Link to="/" className="mb-10 flex justify-center">
           <Wordmark />
         </Link>
-        <div className="rounded-card border border-white/80 bg-surface/90 p-6 shadow-[0_24px_80px_rgba(31,31,29,.10)] backdrop-blur sm:p-10">
-          <h1 className="text-3xl font-semibold tracking-[-0.04em] text-ink">{title}</h1>
+        <div className="rounded-card border border-line bg-surface/90 p-6 shadow-card backdrop-blur sm:p-10">
+          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-ink">{title}</h1>
           {subtitle ? <p className="mt-2 text-sm leading-6 text-muted">{subtitle}</p> : null}
           <div className="mt-8">{children}</div>
         </div>

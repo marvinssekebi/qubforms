@@ -3,6 +3,17 @@ import type {
   LogicOperator,
   ThemeAlignment,
   FieldSize,
+  ThemeBackgroundStyle,
+  ThemeBorderStyle,
+  ThemeButtonStyle,
+  ThemeChoiceStyle,
+  ThemeMotionStyle,
+  ThemeShadowStyle,
+  ThemeSpacingStyle,
+  ThemeSurfaceStyle,
+  ThemeArtworkIntensity,
+  ThemeArtworkPlacement,
+  ThemeArtworkStyle,
 } from "./constants";
 
 /**
@@ -80,6 +91,19 @@ export interface ThemeColors {
   buttonText: string;
   background: string;
 }
+export interface ThemeAppearance {
+  backgroundStyle: ThemeBackgroundStyle;
+  surfaceStyle: ThemeSurfaceStyle;
+  choiceStyle: ThemeChoiceStyle;
+  buttonStyle: ThemeButtonStyle;
+  borderStyle: ThemeBorderStyle;
+  shadowStyle: ThemeShadowStyle;
+  spacing: ThemeSpacingStyle;
+  motion: ThemeMotionStyle;
+  artworkStyle: ThemeArtworkStyle;
+  artworkPlacement: ThemeArtworkPlacement;
+  artworkIntensity: ThemeArtworkIntensity;
+}
 export interface ThemeConfig {
   fontFamily: string;
   colors: ThemeColors;
@@ -88,6 +112,7 @@ export interface ThemeConfig {
   alignment: ThemeAlignment;
   fieldSize: FieldSize;
   cornerRadius: number;
+  appearance: ThemeAppearance;
 }
 
 export interface AddressValue {

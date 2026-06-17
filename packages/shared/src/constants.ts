@@ -106,8 +106,62 @@ export type ThemeAlignment = (typeof THEME_ALIGNMENTS)[number];
 export const FIELD_SIZES = ["sm", "md", "lg"] as const;
 export type FieldSize = (typeof FIELD_SIZES)[number];
 
+export const THEME_BACKGROUND_STYLES = ["solid", "gradient", "mesh", "grid", "spotlight"] as const;
+export type ThemeBackgroundStyle = (typeof THEME_BACKGROUND_STYLES)[number];
+
+export const THEME_SURFACE_STYLES = ["open", "card", "glass"] as const;
+export type ThemeSurfaceStyle = (typeof THEME_SURFACE_STYLES)[number];
+
+export const THEME_CHOICE_STYLES = ["outline", "soft", "solid", "minimal"] as const;
+export type ThemeChoiceStyle = (typeof THEME_CHOICE_STYLES)[number];
+
+export const THEME_BUTTON_STYLES = ["solid", "outline", "soft"] as const;
+export type ThemeButtonStyle = (typeof THEME_BUTTON_STYLES)[number];
+
+export const THEME_BORDER_STYLES = ["none", "thin", "bold"] as const;
+export type ThemeBorderStyle = (typeof THEME_BORDER_STYLES)[number];
+
+export const THEME_SHADOW_STYLES = ["none", "soft", "dramatic"] as const;
+export type ThemeShadowStyle = (typeof THEME_SHADOW_STYLES)[number];
+
+export const THEME_SPACING_STYLES = ["compact", "balanced", "airy"] as const;
+export type ThemeSpacingStyle = (typeof THEME_SPACING_STYLES)[number];
+
+export const THEME_MOTION_STYLES = ["none", "subtle", "playful"] as const;
+export type ThemeMotionStyle = (typeof THEME_MOTION_STYLES)[number];
+
+export const THEME_ARTWORK_STYLES = [
+  "none",
+  "line-orb",
+  "landscape",
+  "organic",
+  "botanical",
+  "constellation",
+] as const;
+export type ThemeArtworkStyle = (typeof THEME_ARTWORK_STYLES)[number];
+
+export const THEME_ARTWORK_PLACEMENTS = [
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+  "full",
+] as const;
+export type ThemeArtworkPlacement = (typeof THEME_ARTWORK_PLACEMENTS)[number];
+
+export const THEME_ARTWORK_INTENSITIES = ["subtle", "balanced", "bold"] as const;
+export type ThemeArtworkIntensity = (typeof THEME_ARTWORK_INTENSITIES)[number];
+
 /** Fonts the renderer can load; powers the theme editor <select> and validation. */
-export const FONT_FAMILIES = ["Inter", "Poppins", "IBM Plex Mono"] as const;
+export const FONT_FAMILIES = [
+  "Inter",
+  "Poppins",
+  "DM Sans",
+  "Fraunces",
+  "Playfair Display",
+  "IBM Plex Mono",
+  "Bricolage Grotesque",
+] as const;
 export type FontFamily = (typeof FONT_FAMILIES)[number];
 
 export const RATING_ICONS = ["star", "heart", "thumb"] as const;

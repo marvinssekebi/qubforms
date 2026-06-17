@@ -15,10 +15,11 @@ import {
 } from "@qub/shared";
 import { cn } from "@/lib/cn";
 import { PoweredByBadge } from "@/components/brand/PoweredByBadge";
-import { themeToCssVars, ALIGN_CLASS } from "./theme";
+import { themeAppearanceProps, themeToCssVars, ALIGN_CLASS } from "./theme";
 import { useGoogleFont } from "./useGoogleFont";
 import { ProgressBar } from "./ProgressBar";
 import { QuestionView } from "./QuestionView";
+import { ThemeArtwork } from "./ThemeArtwork";
 
 export interface FormFlowHandlers {
   /** Fired once on first interaction (start the partial response). */
@@ -293,7 +294,9 @@ export function FormFlow({
       onKeyDown={onKeyDown}
       className="relative h-full w-full overflow-hidden outline-none"
       style={themeToCssVars(form.theme)}
+      {...themeAppearanceProps(form.theme)}
     >
+      <ThemeArtwork theme={form.theme} />
       {showProgress ? (
         <ProgressBar
           current={clampedPos + 1}
@@ -322,13 +325,13 @@ export function FormFlow({
           animate="center"
           exit="exit"
           transition={{ duration: reduce ? 0.15 : 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0 flex items-center justify-center overflow-y-auto px-5 py-14 sm:px-6 sm:py-16"
+          className="absolute inset-0 flex items-center justify-center overflow-y-auto px-5 pb-24 pt-16 sm:px-8 sm:py-20 lg:px-10"
         >
           <motion.div
             key={shake}
             animate={error ? { x: [0, -10, 10, -6, 6, 0] } : {}}
             transition={{ duration: 0.4 }}
-            className="w-full"
+            className="q-theme-surface w-full"
           >
             {ending ? (
               <EndingScreen
@@ -367,7 +370,7 @@ export function FormFlow({
 
       {/* Navigation arrows (bottom-right) */}
       {form.settings.navigationArrows && !ending ? (
-        <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-20 flex overflow-hidden rounded-lg shadow-md">
+        <div className="absolute bottom-[max(.75rem,env(safe-area-inset-bottom))] right-3 z-20 flex overflow-hidden rounded-lg shadow-md sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:right-4">
           <NavArrow disabled={onWelcome && !form.welcomeScreen} onClick={handlePrev}>
             <ChevronUp className="h-5 w-5" />
           </NavArrow>
@@ -377,7 +380,7 @@ export function FormFlow({
         </div>
       ) : null}
 
-      <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20">
+      <div className="absolute bottom-[max(.75rem,env(safe-area-inset-bottom))] left-3 z-20 sm:bottom-[max(1rem,env(safe-area-inset-bottom))] sm:left-4">
         <PoweredByBadge show={form.settings.showQubFormsBranding} />
       </div>
     </div>
@@ -398,7 +401,7 @@ function NavArrow({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="p-2 disabled:opacity-40"
+      className="flex h-11 w-11 items-center justify-center disabled:opacity-40"
       style={{ background: "var(--q-button)", color: "var(--q-button-text)" }}
     >
       {children}
@@ -410,19 +413,18 @@ function WelcomeScreen({ form, onStart }: { form: PublicFormDto; onStart: () => 
   const w = form.welcomeScreen!;
   return (
     <div className={cn("mx-auto flex max-w-xl flex-col gap-5", ALIGN_CLASS[form.theme.alignment])}>
-      <h1 className="text-4xl font-bold leading-tight" style={{ color: "var(--q-question)" }}>
+      <h1 className="text-3xl font-medium leading-tight tracking-[-0.035em] sm:text-5xl" style={{ color: "var(--q-question)" }}>
         {w.title}
       </h1>
       {w.description ? (
-        <p className="text-lg opacity-70" style={{ color: "var(--q-question)" }}>
+        <p className="text-base leading-7 opacity-70 sm:text-lg" style={{ color: "var(--q-question)" }}>
           {w.description}
         </p>
       ) : null}
       <button
         type="button"
         onClick={onStart}
-        className="self-start rounded-[var(--q-radius)] px-6 py-3 text-lg font-semibold"
-        style={{ background: "var(--q-button)", color: "var(--q-button-text)" }}
+        className="q-theme-button min-h-12 self-start rounded-[var(--q-radius)] px-6 py-3 text-base font-semibold sm:text-lg"
       >
         {w.buttonText}
       </button>
@@ -443,19 +445,18 @@ function EndingScreen({
   const description = ending.description ? resolveRecall(ending.description, recall) : null;
   return (
     <div className={cn("mx-auto flex max-w-xl flex-col gap-5", ALIGN_CLASS[align])}>
-      <h1 className="text-4xl font-bold" style={{ color: "var(--q-question)" }}>
+      <h1 className="text-3xl font-medium tracking-[-0.035em] sm:text-5xl" style={{ color: "var(--q-question)" }}>
         {title}
       </h1>
       {description ? (
-        <p className="text-lg opacity-70" style={{ color: "var(--q-question)" }}>
+        <p className="text-base leading-7 opacity-70 sm:text-lg" style={{ color: "var(--q-question)" }}>
           {description}
         </p>
       ) : null}
       {ending.properties.showButton !== false && ending.properties.buttonLink ? (
         <a
           href={ending.properties.buttonLink}
-          className="self-start rounded-[var(--q-radius)] px-6 py-3 font-semibold"
-          style={{ background: "var(--q-button)", color: "var(--q-button-text)" }}
+          className="q-theme-button self-start rounded-[var(--q-radius)] px-6 py-3 font-semibold"
         >
           {ending.buttonText}
         </a>

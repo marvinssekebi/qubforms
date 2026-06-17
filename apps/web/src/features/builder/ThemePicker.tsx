@@ -5,6 +5,8 @@ import { Modal } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/spinner";
 import { useThemes } from "@/features/forms/hooks";
 import { ThemeEditor } from "@/features/themes/ThemeEditor";
+import { themeAppearanceProps, themeToCssVars } from "@/renderer/theme";
+import { ThemeArtwork } from "@/renderer/ThemeArtwork";
 
 export function ThemePicker({
   open,
@@ -83,15 +85,16 @@ function ThemeSwatch({
     >
       <button type="button" onClick={onClick} className="block w-full text-left">
         <div
-          className="flex h-24 flex-col items-start justify-center gap-1.5 p-3"
-          style={{ background: theme.colors.background, fontFamily: theme.fontFamily }}
+          className="relative flex h-24 flex-col items-start justify-center gap-1.5 overflow-hidden p-3"
+          style={themeToCssVars(theme)}
+          {...themeAppearanceProps(theme)}
         >
-          <span className="text-sm font-semibold" style={{ color: theme.colors.question }}>
+          <ThemeArtwork theme={theme} compact />
+          <span className="relative z-10 text-sm font-semibold" style={{ color: theme.colors.question }}>
             {theme.name}
           </span>
           <span
-            className="rounded px-2 py-0.5 text-xs"
-            style={{ background: theme.colors.button, color: theme.colors.buttonText }}
+            className="q-theme-button relative z-10 rounded px-2 py-0.5 text-xs"
           >
             Button
           </span>

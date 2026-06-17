@@ -35,16 +35,15 @@ function OptionButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex w-full items-center gap-3 rounded-[var(--q-radius)] border-2 px-4 py-3 text-left transition-colors",
+        "q-theme-choice flex min-h-12 w-full items-center gap-3 rounded-[var(--q-radius)] px-3 py-3 text-left font-medium transition-all sm:px-4 sm:py-3.5",
         selected
-          ? "border-[var(--q-answer)] bg-[var(--q-answer)]/10"
-          : "border-[var(--q-answer)]/30 hover:border-[var(--q-answer)]/60",
+          ? "q-theme-choice-selected"
+          : "",
       )}
-      style={{ color: "var(--q-question)" }}
     >
       {badge ? (
         <span
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded border text-xs font-semibold"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold"
           style={{ borderColor: "var(--q-answer)", color: "var(--q-answer)" }}
         >
           {badge}
@@ -56,7 +55,7 @@ function OptionButton({
 }
 
 const inputClass =
-  "w-full border-0 border-b-2 bg-transparent pb-2 text-2xl outline-none placeholder:opacity-40 focus:border-[var(--q-answer)]";
+  "w-full min-w-0 border-0 border-b-2 bg-transparent pb-3 text-xl font-medium outline-none placeholder:font-normal placeholder:opacity-35 focus:border-[var(--q-answer)] sm:text-3xl";
 const inputStyle = { borderColor: "var(--q-answer)", color: "var(--q-question)" } as React.CSSProperties;
 
 /** Dispatch to the right input control for a field's type. */
@@ -129,7 +128,7 @@ function ChoiceInput({ field, value, onChange, disabled, picture }: FieldInputPr
 
   if (picture) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
         {choices.map((c, i) => (
           <button
             key={c.id}
@@ -345,7 +344,7 @@ function RatingInput({ field, value, onChange, disabled }: FieldInputProps) {
   const current = value && "number" in value ? value.number : 0;
   const Icon = icon === "heart" ? Heart : icon === "thumb" ? ThumbsUp : Star;
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {Array.from({ length: steps }, (_, i) => i + 1).map((n) => (
         <button
           key={n}
@@ -355,7 +354,7 @@ function RatingInput({ field, value, onChange, disabled }: FieldInputProps) {
           onClick={() => onChange({ number: n })}
         >
           <Icon
-            className="h-9 w-9 transition-transform hover:scale-110"
+            className="h-8 w-8 transition-transform hover:scale-110 sm:h-9 sm:w-9"
             style={{ color: "var(--q-answer)" }}
             fill={n <= current ? "var(--q-answer)" : "transparent"}
           />
@@ -383,7 +382,7 @@ function ScaleInput({ field, value, onChange, disabled }: FieldInputProps) {
             disabled={disabled}
             onClick={() => onChange({ number: n })}
             className={cn(
-              "h-11 w-11 rounded-[var(--q-radius)] border-2 text-sm font-semibold transition-colors",
+              "h-10 w-10 rounded-[var(--q-radius)] border-2 text-sm font-semibold transition-colors sm:h-11 sm:w-11",
               current === n ? "text-[var(--q-button-text)]" : "",
             )}
             style={{
@@ -479,7 +478,8 @@ function MatrixInput({ field, value, onChange, disabled }: FieldInputProps) {
     onChange({ matrix: { ...selected, [rowId]: colId } });
   }
   return (
-    <table className="w-full text-sm">
+    <div className="w-full overflow-x-auto pb-2">
+      <table className="w-full min-w-[32rem] text-sm">
       <thead>
         <tr>
           <th />
@@ -506,7 +506,8 @@ function MatrixInput({ field, value, onChange, disabled }: FieldInputProps) {
           </tr>
         ))}
       </tbody>
-    </table>
+      </table>
+    </div>
   );
 }
 
@@ -565,7 +566,7 @@ function FileInput({ field, value, onChange, disabled }: FieldInputProps) {
   return (
     <div>
       <label
-        className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--q-radius)] border-2 border-dashed p-8 text-sm"
+        className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--q-radius)] border-2 border-dashed p-5 text-center text-sm sm:p-8"
         style={{ borderColor: "var(--q-answer)", color: "var(--q-question)" }}
       >
         {uploading ? (
@@ -606,11 +607,11 @@ function AddressInput({ field, value, onChange, disabled }: FieldInputProps) {
     <div className="flex flex-col gap-2" style={inputStyle}>
       <input className={fieldCls} style={inputStyle} placeholder="Address line 1" value={cur.line1} disabled={disabled} onChange={(e) => set({ line1: e.target.value })} />
       <input className={fieldCls} style={inputStyle} placeholder="Address line 2 (optional)" value={cur.line2 ?? ""} disabled={disabled} onChange={(e) => set({ line2: e.target.value })} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <input className={fieldCls} style={inputStyle} placeholder="City" value={cur.city} disabled={disabled} onChange={(e) => set({ city: e.target.value })} />
         <input className={fieldCls} style={inputStyle} placeholder="State / Region" value={cur.state} disabled={disabled} onChange={(e) => set({ state: e.target.value })} />
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <input className={fieldCls} style={inputStyle} placeholder="Postal code" value={cur.postalCode} disabled={disabled} onChange={(e) => set({ postalCode: e.target.value })} />
         <select className={fieldCls} style={inputStyle} value={cur.country} disabled={disabled} onChange={(e) => set({ country: e.target.value })}>
           {COUNTRIES.map((c) => (<option key={c.code} value={c.code}>{c.name}</option>))}

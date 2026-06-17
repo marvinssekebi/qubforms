@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { setAccessToken } from "@/lib/api";
-import { uploadFile } from "@/lib/upload";
-import { toast } from "sonner";
+import { ImageUploadInput } from "@/components/ui/image-upload-input";
 
 export const Route = createFileRoute("/_app/settings/account")({
   component: AccountSettings,
@@ -23,25 +22,11 @@ function AccountSettings() {
 
   const [name, setName] = React.useState(session?.user.name ?? "");
   const [avatarUrl, setAvatarUrl] = React.useState(session?.user.avatarUrl ?? "");
-  const [uploadingAvatar, setUploadingAvatar] = React.useState(false);
   const [current, setCurrent] = React.useState("");
   const [next, setNext] = React.useState("");
   const [confirmDelete, setConfirmDelete] = React.useState(false);
 
   if (!session) return null;
-
-  async function handleAvatar(file: File) {
-    setUploadingAvatar(true);
-    try {
-      const result = await uploadFile(file, { kind: "avatar", authed: true });
-      setAvatarUrl(result.url);
-      updateMe.mutate({ name: name.trim(), avatarUrl: result.url });
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setUploadingAvatar(false);
-    }
-  }
 
   return (
     <SettingsShell session={session} active="account">
@@ -59,29 +44,16 @@ function AccountSettings() {
                   {name.slice(0, 1).toUpperCase()}
                 </span>
               )}
-              <label className="cursor-pointer">
-                <span className="inline-flex h-9 items-center rounded-lg border border-line bg-surface px-3 text-sm font-medium hover:bg-canvas">
-                  {uploadingAvatar ? "Uploading…" : "Upload image"}
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  disabled={uploadingAvatar}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleAvatar(file);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
+              <ImageUploadInput
+                value={avatarUrl || null}
+                kind="avatar"
+                allowUrl
+                onChange={(url) => {
+                  setAvatarUrl(url ?? "");
+                  updateMe.mutate({ name: name.trim(), avatarUrl: url });
+                }}
+              />
             </div>
-            <Input
-              value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
-              placeholder="…or paste an image URL"
-              className="mt-2 max-w-sm"
-            />
           </Labeled>
           <Labeled label="Email">
             <Input value={session.user.email} disabled className="max-w-sm" />

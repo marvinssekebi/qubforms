@@ -134,7 +134,9 @@ export async function getWorkspaceInsights(
         views: zeroMetric,
         starts: zeroMetric,
         submissions: zeroMetric,
+        startRate: zeroMetric,
         completionRate: zeroMetric,
+        abandonmentRate: zeroMetric,
         avgDurationSeconds: 0,
       },
       funnel: { views: 0, starts: 0, submissions: 0 },
@@ -177,14 +179,26 @@ export async function getWorkspaceInsights(
   }
 
   const curFrom = win?.from ?? null;
-  const [curEvents, curSub, prevEvents, prevSub, deviceRows, viewSeries, subSeries, sourceRows, perForm] =
+  const [
+    curEvents,
+    curSub,
+    prevEvents,
+    prevSub,
+    deviceRows,
+    viewSeries,
+    startSeries,
+    subSeries,
+    sourceRows,
+    perFormEvents,
+    perFormSubmissions,
+  ] =
     await Promise.all([
       eventCounts(curFrom, null),
       submissionAgg(curFrom, null),
       win ? eventCounts(win.prevFrom, win.prevTo) : Promise.resolve({ views: 0, starts: 0 }),
       win ? submissionAgg(win.prevFrom, win.prevTo) : Promise.resolve({ submissions: 0, avg: 0 }),
       (() => {
-        const f = [inArray(formViewEvents.formId, ids)];
+        const f = [inArray(formViewEvents.formId, ids), eq(formViewEvents.kind, "view")];
         if (curFrom) f.push(gte(formViewEvents.occurredAt, curFrom));
         return db
           .select({
@@ -200,6 +214,18 @@ export async function getWorkspaceInsights(
         if (curFrom) f.push(gte(formViewEvents.occurredAt, curFrom));
         return db
           .select({ date: sql<string>`to_char(${formViewEvents.occurredAt}, 'YYYY-MM-DD')`, n: sql<number>`cast(count(*) as int)` })
+          .from(formViewEvents)
+          .where(and(...f))
+          .groupBy(sql`to_char(${formViewEvents.occurredAt}, 'YYYY-MM-DD')`);
+      })(),
+      (() => {
+        const f = [inArray(formViewEvents.formId, ids), eq(formViewEvents.kind, "start")];
+        if (curFrom) f.push(gte(formViewEvents.occurredAt, curFrom));
+        return db
+          .select({
+            date: sql<string>`to_char(${formViewEvents.occurredAt}, 'YYYY-MM-DD')`,
+            n: sql<number>`cast(count(*) as int)`,
+          })
           .from(formViewEvents)
           .where(and(...f))
           .groupBy(sql`to_char(${formViewEvents.occurredAt}, 'YYYY-MM-DD')`);
@@ -223,13 +249,25 @@ export async function getWorkspaceInsights(
           .groupBy(sql`${responses.metadata}->>'referer'`);
       })(),
       (() => {
-        const f = [inArray(responses.formId, ids)];
+        const f = [inArray(formViewEvents.formId, ids)];
+        if (curFrom) f.push(gte(formViewEvents.occurredAt, curFrom));
+        return db
+          .select({
+            formId: formViewEvents.formId,
+            kind: formViewEvents.kind,
+            n: sql<number>`cast(count(*) as int)`,
+          })
+          .from(formViewEvents)
+          .where(and(...f))
+          .groupBy(formViewEvents.formId, formViewEvents.kind);
+      })(),
+      (() => {
+        const f = [inArray(responses.formId, ids), eq(responses.status, "completed")];
         if (curFrom) f.push(gte(responses.submittedAt, curFrom));
         return db
           .select({
             formId: responses.formId,
-            completed: sql<number>`cast(count(*) filter (where ${responses.status} = 'completed') as int)`,
-            total: sql<number>`cast(count(*) as int)`,
+            n: sql<number>`cast(count(*) as int)`,
           })
           .from(responses)
           .where(and(...f))
@@ -237,19 +275,35 @@ export async function getWorkspaceInsights(
       })(),
     ]);
 
-  const curCompletion = curEvents.starts > 0 ? Math.round((curSub.submissions / curEvents.starts) * 100) : 0;
-  const prevCompletion = prevEvents.starts > 0 ? Math.round((prevSub.submissions / prevEvents.starts) * 100) : 0;
+  const rate = (numerator: number, denominator: number) =>
+    denominator > 0 ? Math.min(Math.round((numerator / denominator) * 100), 100) : 0;
+  const curStartRate = rate(curEvents.starts, curEvents.views);
+  const prevStartRate = rate(prevEvents.starts, prevEvents.views);
+  const curCompletion = rate(curSub.submissions, curEvents.starts);
+  const prevCompletion = rate(prevSub.submissions, prevEvents.starts);
+  const curAbandonment = rate(Math.max(curEvents.starts - curSub.submissions, 0), curEvents.starts);
+  const prevAbandonment = rate(Math.max(prevEvents.starts - prevSub.submissions, 0), prevEvents.starts);
   const metric = (value: number, prev: number): MetricWithDelta => ({
     value,
     deltaPct: win ? deltaPct(value, prev) : null,
   });
 
-  const dates = new Set<string>([...viewSeries.map((s) => s.date), ...subSeries.map((s) => s.date)]);
+  const dates = new Set<string>([
+    ...viewSeries.map((s) => s.date),
+    ...startSeries.map((s) => s.date),
+    ...subSeries.map((s) => s.date),
+  ]);
   const viewByDate = new Map(viewSeries.map((s) => [s.date, s.n]));
+  const startByDate = new Map(startSeries.map((s) => [s.date, s.n]));
   const subByDate = new Map(subSeries.map((s) => [s.date, s.n]));
   const timeSeries = [...dates]
     .sort()
-    .map((date) => ({ date, views: viewByDate.get(date) ?? 0, submissions: subByDate.get(date) ?? 0 }));
+    .map((date) => ({
+      date,
+      views: viewByDate.get(date) ?? 0,
+      starts: startByDate.get(date) ?? 0,
+      submissions: subByDate.get(date) ?? 0,
+    }));
 
   const sources = new Map<string, number>();
   for (const r of sourceRows) {
@@ -261,14 +315,29 @@ export async function getWorkspaceInsights(
     .sort((a, b) => b.count - a.count)
     .slice(0, 6);
 
-  const topForms = perForm
-    .map((p) => ({
-      id: p.formId,
-      title: titleById.get(p.formId) ?? "Untitled form",
-      responses: p.completed,
-      completionRate: p.total > 0 ? Math.round((p.completed / p.total) * 100) : 0,
-    }))
-    .sort((a, b) => b.responses - a.responses)
+  const eventsByForm = new Map<string, { views: number; starts: number }>();
+  for (const row of perFormEvents) {
+    const counts = eventsByForm.get(row.formId) ?? { views: 0, starts: 0 };
+    if (row.kind === "view") counts.views = row.n;
+    if (row.kind === "start") counts.starts = row.n;
+    eventsByForm.set(row.formId, counts);
+  }
+  const submissionsByForm = new Map(perFormSubmissions.map((row) => [row.formId, row.n]));
+  const topForms = formRows
+    .map((form) => {
+      const events = eventsByForm.get(form.id) ?? { views: 0, starts: 0 };
+      const submissions = submissionsByForm.get(form.id) ?? 0;
+      return {
+        id: form.id,
+        title: titleById.get(form.id) ?? "Untitled form",
+        views: events.views,
+        starts: events.starts,
+        submissions,
+        completionRate: rate(submissions, events.starts),
+      };
+    })
+    .filter((form) => form.views > 0 || form.starts > 0 || form.submissions > 0)
+    .sort((a, b) => b.submissions - a.submissions || b.starts - a.starts || b.views - a.views)
     .slice(0, 10);
 
   return {
@@ -277,7 +346,9 @@ export async function getWorkspaceInsights(
       views: metric(curEvents.views, prevEvents.views),
       starts: metric(curEvents.starts, prevEvents.starts),
       submissions: metric(curSub.submissions, prevSub.submissions),
+      startRate: metric(curStartRate, prevStartRate),
       completionRate: metric(curCompletion, prevCompletion),
+      abandonmentRate: metric(curAbandonment, prevAbandonment),
       avgDurationSeconds: Math.round(curSub.avg),
     },
     funnel: { views: curEvents.views, starts: curEvents.starts, submissions: curSub.submissions },

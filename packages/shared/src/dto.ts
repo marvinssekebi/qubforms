@@ -12,6 +12,7 @@ import type {
   FieldProperties,
   LogicAction,
   LogicConditionGroup,
+  ThemeAppearance,
   ThemeColors,
 } from "./domain";
 import type { FormSettings } from "./schemas/form-settings";
@@ -97,14 +98,23 @@ export interface WorkspaceInsightsDto {
     views: MetricWithDelta;
     starts: MetricWithDelta;
     submissions: MetricWithDelta;
+    startRate: MetricWithDelta;
     completionRate: MetricWithDelta;
+    abandonmentRate: MetricWithDelta;
     avgDurationSeconds: number;
   };
   funnel: { views: number; starts: number; submissions: number };
   devices: { device: string; count: number }[];
-  timeSeries: { date: string; views: number; submissions: number }[];
+  timeSeries: { date: string; views: number; starts: number; submissions: number }[];
   topSources: { source: string; count: number }[];
-  topForms: { id: string; title: string; responses: number; completionRate: number }[];
+  topForms: {
+    id: string;
+    title: string;
+    views: number;
+    starts: number;
+    submissions: number;
+    completionRate: number;
+  }[];
 }
 
 /** One webhook in the workspace Integrations rollup (Spec B). */
@@ -193,6 +203,7 @@ export interface ThemeDto {
   alignment: ThemeAlignment;
   fieldSize: FieldSize;
   cornerRadius: number;
+  appearance: ThemeAppearance;
 }
 
 export interface FieldDto {

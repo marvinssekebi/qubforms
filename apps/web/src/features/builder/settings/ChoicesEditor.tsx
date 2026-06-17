@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { nextChoiceId, type Choice } from "@qub/shared";
 import { Input } from "@/components/ui/input";
+import { ImageUploadInput } from "@/components/ui/image-upload-input";
 
 export function ChoicesEditor({
   label = "Choices",
@@ -49,11 +50,12 @@ export function ChoicesEditor({
               </button>
             </div>
             {showImage ? (
-              <Input
-                value={c.imageUrl ?? ""}
-                placeholder="Image URL"
-                onChange={(e) => update(c.id, { imageUrl: e.target.value || null })}
-                className="h-8 text-xs"
+              <ImageUploadInput
+                value={c.imageUrl ?? null}
+                preview
+                allowUrl
+                compact
+                onChange={(url) => update(c.id, { imageUrl: url })}
               />
             ) : null}
           </div>

@@ -16,7 +16,7 @@ export function MarketingHeader() {
       <nav className="flex min-w-0 items-center gap-0.5 sm:gap-2">
         <Link
           to="/templates"
-          className={`hidden sm:inline-flex ${buttonVariants({ variant: "ghost", size: "sm" })}`}
+          className={`!hidden sm:!inline-flex ${buttonVariants({ variant: "ghost", size: "sm" })}`}
         >
           Templates
         </Link>
@@ -30,7 +30,7 @@ export function MarketingHeader() {
           </Link>
         ) : (
           <>
-            <Link to="/login" className={`hidden sm:inline-flex ${buttonVariants({ variant: "ghost", size: "sm" })}`}>
+            <Link to="/login" className={`!hidden sm:!inline-flex ${buttonVariants({ variant: "ghost", size: "sm" })}`}>
               Log in
             </Link>
             <Link to="/signup" className={buttonVariants({ variant: "brand", size: "sm" })}>

@@ -39,7 +39,7 @@ function PreviewPage() {
 
   return (
     <div className="flex h-dvh flex-col bg-stone-100">
-      <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2">
+      <header className="flex min-h-14 items-center justify-between border-b border-line bg-surface px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <FormBreadcrumbs workspaceId={form.workspaceId} />
           <span className="truncate text-sm font-medium text-muted">Preview · {form.title}</span>
@@ -61,11 +61,11 @@ function PreviewPage() {
           </Link>
         </div>
       </header>
-      <div className="flex flex-1 items-center justify-center overflow-hidden p-4">
+      <div className="flex flex-1 items-center justify-center overflow-hidden p-0 sm:p-4">
         <div
           className={cn(
-            "h-full w-full overflow-hidden rounded-xl border border-line shadow-lg",
-            device === "mobile" ? "max-w-sm" : "max-w-5xl",
+            "h-full w-full overflow-hidden border-line shadow-lg sm:rounded-xl sm:border",
+            device === "mobile" ? "sm:max-w-sm" : "sm:max-w-5xl",
           )}
         >
           {/* `key` resets the flow when toggling device. */}
@@ -89,7 +89,7 @@ function DeviceBtn({
     <button
       type="button"
       onClick={onClick}
-      className={cn("rounded p-1.5", active ? "bg-brand-50 text-brand" : "text-muted hover:bg-canvas")}
+      className={cn("flex h-10 w-10 items-center justify-center rounded-lg", active ? "bg-ink text-white" : "text-muted hover:bg-canvas")}
     >
       {children}
     </button>

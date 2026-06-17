@@ -4,7 +4,17 @@ import {
   Area, AreaChart, CartesianGrid, Cell, Legend, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { Eye, Play, CheckCircle2, Percent, Clock, ArrowUp, ArrowDown } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  CircleOff,
+  Clock,
+  Eye,
+  MousePointerClick,
+  Percent,
+  Play,
+} from "lucide-react";
 import type { InsightsPeriod, MetricWithDelta } from "@qub/shared";
 import { useAuth } from "@/auth/AuthProvider";
 import { useWorkspaceInsights } from "@/features/insights/hooks";
@@ -64,11 +74,24 @@ function InsightsPage() {
         <div className="flex justify-center py-16"><Spinner className="h-8 w-8" /></div>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
             <KpiCard icon={<Eye className="h-4 w-4" />} label="Views" metric={data.totals.views} />
             <KpiCard icon={<Play className="h-4 w-4" />} label="Starts" metric={data.totals.starts} />
             <KpiCard icon={<CheckCircle2 className="h-4 w-4" />} label="Submissions" metric={data.totals.submissions} />
+            <KpiCard
+              icon={<MousePointerClick className="h-4 w-4" />}
+              label="Start rate"
+              metric={data.totals.startRate}
+              suffix="%"
+            />
             <KpiCard icon={<Percent className="h-4 w-4" />} label="Completion" metric={data.totals.completionRate} suffix="%" />
+            <KpiCard
+              icon={<CircleOff className="h-4 w-4" />}
+              label="Abandonment"
+              metric={data.totals.abandonmentRate}
+              suffix="%"
+              inverseTrend
+            />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
@@ -95,7 +118,7 @@ function InsightsPage() {
             </Card>
           </div>
 
-          <Card title="Views vs submissions over time">
+          <Card title="Traffic and conversions over time">
             {data.timeSeries.length === 0 ? (
               <Empty>No activity in this period.</Empty>
             ) : (
@@ -110,6 +133,10 @@ function InsightsPage() {
                       <stop offset="0%" stopColor="#16a34a" stopOpacity={0.3} />
                       <stop offset="100%" stopColor="#16a34a" stopOpacity={0} />
                     </linearGradient>
+                    <linearGradient id="st" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.25} />
+                      <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
+                    </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line, #e5e7eb)" />
                   <XAxis dataKey="date" fontSize={12} tickLine={false} />
@@ -117,6 +144,7 @@ function InsightsPage() {
                   <Tooltip />
                   <Legend />
                   <Area type="monotone" dataKey="views" stroke="#007782" strokeWidth={2} fill="url(#vw)" />
+                  <Area type="monotone" dataKey="starts" stroke="#f59e0b" strokeWidth={2} fill="url(#st)" />
                   <Area type="monotone" dataKey="submissions" stroke="#16a34a" strokeWidth={2} fill="url(#sb)" />
                 </AreaChart>
               </ResponsiveContainer>
@@ -126,17 +154,19 @@ function InsightsPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card title="Top forms">
               {data.topForms.length === 0 ? (
-                <Empty>No forms yet.</Empty>
+                <Empty>No form activity yet.</Empty>
               ) : (
                 <div className="space-y-3">
                   {data.topForms.map((f) => (
                     <div key={f.id}>
-                      <div className="mb-1 flex items-center justify-between gap-2 text-sm">
+                      <div className="mb-1 flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between">
                         <Link to="/form/$formId/results" params={{ formId: f.id }} search={{ view: "insights" }}
                           className="min-w-0 flex-1 truncate font-medium text-ink hover:text-brand hover:underline">
                           {f.title}
                         </Link>
-                        <span className="text-muted">{f.responses} · {f.completionRate}%</span>
+                        <span className="shrink-0 text-xs text-muted">
+                          {f.views} views · {f.starts} starts · {f.submissions} submissions · {f.completionRate}%
+                        </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
                         <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(f.completionRate, 2)}%` }} />
@@ -167,14 +197,28 @@ function InsightsPage() {
   );
 }
 
-function KpiCard({ icon, label, metric, suffix = "" }: { icon: React.ReactNode; label: string; metric: MetricWithDelta; suffix?: string }) {
+function KpiCard({
+  icon,
+  label,
+  metric,
+  suffix = "",
+  inverseTrend = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  metric: MetricWithDelta;
+  suffix?: string;
+  inverseTrend?: boolean;
+}) {
   const up = metric.deltaPct != null && metric.deltaPct >= 0;
+  const positive =
+    metric.deltaPct != null && (inverseTrend ? metric.deltaPct <= 0 : metric.deltaPct >= 0);
   return (
     <div className="rounded-card border border-line bg-surface p-4">
       <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">{icon}{label}</div>
       <div className="mt-2 text-3xl font-bold tracking-tight text-ink">{metric.value}{suffix}</div>
       {metric.deltaPct != null ? (
-        <div className={`mt-1 flex items-center gap-0.5 text-xs font-medium ${up ? "text-green-600" : "text-red-600"}`}>
+        <div className={`mt-1 flex items-center gap-0.5 text-xs font-medium ${positive ? "text-green-600" : "text-red-600"}`}>
           {up ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
           {Math.abs(metric.deltaPct)}% vs prev
         </div>

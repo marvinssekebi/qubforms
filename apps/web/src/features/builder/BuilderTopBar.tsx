@@ -29,7 +29,7 @@ export function BuilderTopBar({
 
   return (
     <header className="border-b border-line bg-surface">
-      <div className="flex min-w-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
+      <div className="flex min-w-0 items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5">
         <FormBreadcrumbs workspaceId={form.workspaceId} />
 
         <input
@@ -37,7 +37,7 @@ export function BuilderTopBar({
           onChange={(event) => setTitle(event.target.value)}
           onBlur={() => title !== form.title && onTitleChange(title)}
           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-          className="min-w-0 max-w-xs flex-1 rounded px-2 py-1 text-sm font-semibold text-ink hover:bg-canvas focus:bg-canvas focus:outline-none"
+          className="min-w-0 max-w-xs flex-1 rounded-lg px-2 py-1.5 font-display text-sm font-semibold text-ink hover:bg-canvas focus:bg-canvas focus:outline-none focus:ring-2 focus:ring-brand-100"
           aria-label="Form title"
         />
 
@@ -53,48 +53,52 @@ export function BuilderTopBar({
           </Button>
           {form.hasUnpublishedChanges ? (
             <span
-              className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-500"
+              className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-warning"
               title="Unpublished changes"
             />
           ) : null}
         </div>
       </div>
 
-      <div className="flex items-center gap-1 overflow-x-auto border-t border-line/70 px-2 py-1.5 [scrollbar-width:none] sm:justify-end sm:border-t-0 sm:px-4 sm:pt-0 [&::-webkit-scrollbar]:hidden">
+      <div className="flex items-center gap-1 overflow-x-auto border-t border-line/70 px-2 py-1.5 [scrollbar-width:none] sm:justify-end sm:border-t-0 sm:px-5 sm:pt-0 [&::-webkit-scrollbar]:hidden">
         <Link
           to="/form/$formId/connect"
           params={{ formId: form.id }}
+          aria-label="Connect"
           className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
-          <Send className="h-4 w-4" /> Connect
+          <Send className="h-4 w-4" /> <span className="hidden sm:inline">Connect</span>
         </Link>
         <Link
           to="/form/$formId/share"
           params={{ formId: form.id }}
+          aria-label="Share"
           className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
-          <Link2 className="h-4 w-4" /> Share
+          <Link2 className="h-4 w-4" /> <span className="hidden sm:inline">Share</span>
         </Link>
         <Link
           to="/form/$formId/results"
           params={{ formId: form.id }}
           search={{ view: "insights" }}
+          aria-label="Results"
           className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
-          <BarChart3 className="h-4 w-4" /> Results
+          <BarChart3 className="h-4 w-4" /> <span className="hidden sm:inline">Results</span>
         </Link>
         <Link
           to="/form/$formId/preview"
           params={{ formId: form.id }}
+          aria-label="Preview"
           className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
-          <Eye className="h-4 w-4" /> Preview
+          <Eye className="h-4 w-4" /> <span className="hidden sm:inline">Preview</span>
         </Link>
-        <Button variant="ghost" size="sm" onClick={onOpenDesign}>
-          <Palette className="h-4 w-4" /> Design
+        <Button variant="ghost" size="sm" aria-label="Design" onClick={onOpenDesign}>
+          <Palette className="h-4 w-4" /> <span className="hidden sm:inline">Design</span>
         </Button>
-        <Button variant="ghost" size="sm" onClick={onOpenSettings}>
-          <Settings className="h-4 w-4" /> Settings
+        <Button variant="ghost" size="sm" aria-label="Settings" onClick={onOpenSettings}>
+          <Settings className="h-4 w-4" /> <span className="hidden sm:inline">Settings</span>
         </Button>
       </div>
     </header>

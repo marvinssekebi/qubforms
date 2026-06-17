@@ -15,7 +15,9 @@ import type {
   LogicAction,
   LogicConditionGroup,
   ThemeColors,
+  ThemeAppearance,
 } from "@qub/shared";
+import { DEFAULT_THEME_APPEARANCE } from "@qub/shared";
 import { users, workspaces } from "./identity";
 import {
   fieldTypeEnum,
@@ -39,6 +41,10 @@ export const themes = pgTable("themes", {
   alignment: themeAlignmentEnum("alignment").notNull().default("center"),
   fieldSize: fieldSizeEnum("field_size").notNull().default("md"),
   cornerRadius: integer("corner_radius").notNull().default(8),
+  appearance: jsonb("appearance")
+    .$type<ThemeAppearance>()
+    .notNull()
+    .default(DEFAULT_THEME_APPEARANCE),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

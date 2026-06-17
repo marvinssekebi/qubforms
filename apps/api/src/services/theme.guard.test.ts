@@ -44,6 +44,7 @@ describe("createThemeSchema", () => {
     expect(parsed.fontFamily).toBe("Inter");
     expect(parsed.cornerRadius).toBe(8);
     expect(parsed.backgroundImageUrl).toBeNull();
+    expect(parsed.appearance.backgroundStyle).toBe("solid");
   });
 
   it("rejects a bad hex color", () => {
@@ -57,5 +58,14 @@ describe("createThemeSchema", () => {
 
   it("rejects an unknown font", () => {
     expect(createThemeSchema.safeParse({ ...valid, fontFamily: "Comic Sans" }).success).toBe(false);
+  });
+
+  it("rejects an unknown appearance option", () => {
+    expect(
+      createThemeSchema.safeParse({
+        ...valid,
+        appearance: { backgroundStyle: "rainbow-explosion" },
+      }).success,
+    ).toBe(false);
   });
 });

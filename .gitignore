@@ -4,9 +4,17 @@ build/
 .turbo/
 *.tsbuildinfo
 coverage/
+test-results/
+playwright-report/
 
 # brainstorming visual-companion scratch
 .superpowers/
+
+# local agent/tooling scratch
+.agents/
+.codex/
+.playwright-cli/
+skills-lock.json
 
 # env
 .env
@@ -27,6 +35,7 @@ apps/api/.mail/
 
 # editor / os
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
